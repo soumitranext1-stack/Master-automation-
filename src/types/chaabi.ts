@@ -94,9 +94,9 @@ export const CHAABI_SPEAKER_META: Record<
     tagColor: '#cbd5e1',
     badgeBg: 'rgba(148, 163, 184, 0.14)',
     badgeText: '#cbd5e1',
-    edgeVoice: 'hi-IN-MadhurNeural (-2%, -1Hz)',
-    webRate: 0.96,
-    webPitch: 0.96,
+    edgeVoice: 'hi-IN-MadhurNeural (-8%, -5Hz)',
+    webRate: 0.92,
+    webPitch: 0.9,
   },
   protagonist: {
     label: 'MAIN',
@@ -124,9 +124,9 @@ export const CHAABI_SPEAKER_META: Record<
     tagColor: '#f472b6',
     badgeBg: 'rgba(244, 114, 182, 0.16)',
     badgeText: '#f9a8d4',
-    edgeVoice: 'hi-IN-SwaraNeural (-1%, +0Hz)',
-    webRate: 0.95,
-    webPitch: 1.02,
+    edgeVoice: 'hi-IN-SwaraNeural (-14%, -8Hz, ghost echo)',
+    webRate: 0.86,
+    webPitch: 0.88,
   },
   whisper: {
     label: '???',
@@ -134,9 +134,9 @@ export const CHAABI_SPEAKER_META: Record<
     tagColor: '#ff4d58',
     badgeBg: 'rgba(239, 68, 68, 0.18)',
     badgeText: '#ff8a92',
-    edgeVoice: 'hi-IN-MadhurNeural (-15%, -6Hz, light echo)',
-    webRate: 0.82,
-    webPitch: 0.68,
+    edgeVoice: 'hi-IN-MadhurNeural (-22%, -14Hz, dark echo)',
+    webRate: 0.78,
+    webPitch: 0.62,
   },
 };
 

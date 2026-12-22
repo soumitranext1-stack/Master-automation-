@@ -2,27 +2,27 @@ import { ChaabiStory, ChaabiTimeline, ChaabiSegment } from '../types/chaabi';
 
 /**
  * Calibrated duration estimator tuned to real edge-tts Hindi output
- * after leading/trailing silence trimming so preview timing closely
- * matches the final MP4 timeline (75-90s).
+ * (including slower horror rates: narrator -8%, maa -14%, whisper -22%)
+ * after silence trimming so preview timing matches the final MP4 timeline.
  */
 export function estimateHindiDuration(text: string, speaker: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   const pauses = (text.match(/[।?!…—,]/g) || []).length;
 
-  // Fitted directly to real silence-trimmed GitHub Actions edge-tts durations
+  // Fitted to real silence-trimmed GitHub Actions edge-tts durations + horror rate offsets
   const rateFactor =
     speaker === 'whisper'
-      ? 1.15
+      ? 1.24
       : speaker === 'watchman'
         ? 1.0
         : speaker === 'maa'
-          ? 1.04
+          ? 1.14
           : speaker === 'narrator'
-            ? 1.0
+            ? 1.07
             : 0.98;
 
   const base = words * 0.36 + pauses * 0.52;
-  return Math.max(2.1, Math.min(7.2, base * rateFactor));
+  return Math.max(2.1, Math.min(8.2, base * rateFactor));
 }
 
 export function buildChaabiTimeline(story: ChaabiStory, customDurations?: number[]): ChaabiTimeline {

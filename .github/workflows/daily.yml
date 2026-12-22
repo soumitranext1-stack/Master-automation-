@@ -56,7 +56,7 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
 
-      - name: Generate Aakhiri Train 3D MP4 (75-90s, Hindi voices + SFX + Hinglish captions)
+      - name: Generate Aakhiri Train 3D MP4 (75-120s, Hindi voices + SFX + Hinglish captions)
         run: python make_video.py
 
       - name: Upload MP4 reel artifact

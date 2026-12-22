@@ -1,0 +1,209 @@
+{
+  "id": "aakhiri_train",
+  "title": "AAKHIRI TRAIN",
+  "subtitle": "Apni seat se mat uthna…",
+  "min_duration_sec": 75,
+  "max_duration_sec": 120,
+  "lead_in_sec": 0.8,
+  "tail_out_sec": 2.4,
+  "lines": [
+    {
+      "id": 1,
+      "speaker": "narrator",
+      "shot": "train_hook",
+      "tts": "अगर आख़िरी लोकल में आपको ये काग़ज़ मिले... तो सीट से मत उठना।",
+      "caption": "Aakhiri local mein ye kaagaz mile… to seat se mat uthna.",
+      "sfx": "whoosh",
+      "gap_after": 0.35
+    },
+    {
+      "id": 2,
+      "speaker": "narrator",
+      "shot": "train_hook",
+      "tts": "उस रात डेढ़ बजे, मैं बिल्कुल अकेला चढ़ा था।",
+      "caption": "Us raat 1:30 baje, main bilkul akela chadha tha.",
+      "sfx": "clock_tick",
+      "gap_after": 0.4
+    },
+    {
+      "id": 3,
+      "speaker": "narrator",
+      "shot": "coach_wide",
+      "tts": "बाहर सिर्फ़ घना अँधेरा था और पटरियों की आवाज़।",
+      "caption": "Bahar sirf ghana andhera tha aur patriyon ki awaaz.",
+      "sfx": "clock_tick",
+      "gap_after": 0.35
+    },
+    {
+      "id": 4,
+      "speaker": "narrator",
+      "shot": "lights_off",
+      "tts": "अचानक झटका लगा और सारी लाइट बंद हो गई।",
+      "caption": "Achanak jhatka laga aur saari light band ho gayi!",
+      "sfx": "light_flicker",
+      "gap_after": 0.6
+    },
+    {
+      "id": 5,
+      "speaker": "narrator",
+      "shot": "lights_back",
+      "tts": "तुरंत लाइट आई तो सामने सीट पर एक काग़ज़ पड़ा था।",
+      "caption": "Turant light aayi to saamne seat par ek kaagaz pada tha.",
+      "sfx": "paper_rustle",
+      "gap_after": 0.35
+    },
+    {
+      "id": 6,
+      "speaker": "narrator",
+      "shot": "note_closeup",
+      "tts": "मैंने उसे खोला, लाल स्याही से लिखा था—",
+      "caption": "Maine use khola, laal syaahi se likha tha—",
+      "sfx": "heartbeat_soft",
+      "gap_after": 0.3
+    },
+    {
+      "id": 7,
+      "speaker": "protagonist",
+      "shot": "note_read",
+      "tts": "ख़बरदार! अगला स्टेशन आने तक अपनी सीट से मत उठना।",
+      "caption": "Khabardaar! Agla station aane tak apni seat se mat uthna!",
+      "sfx": "eerie_sting",
+      "gap_after": 0.45
+    },
+    {
+      "id": 8,
+      "speaker": "narrator",
+      "shot": "train_brake",
+      "tts": "तभी तेज़ चीख़ के साथ ट्रेन जंगल में रुक गई।",
+      "caption": "Tabhi tez cheekh ke saath train jungle mein ruk gayi!",
+      "sfx": "brake_screech",
+      "gap_after": 0.5
+    },
+    {
+      "id": 9,
+      "speaker": "watchman",
+      "shot": "speaker_intercom",
+      "tts": "अपनी आँखें बंद रखें, यहाँ कोई स्टेशन नहीं है।",
+      "caption": "Apni aankhein band rakhein, yahan koi station nahi hai.",
+      "sfx": "phone_static",
+      "gap_after": 0.4
+    },
+    {
+      "id": 10,
+      "speaker": "narrator",
+      "shot": "coach_wide",
+      "tts": "तभी मेरे कान के पास... किसी ने लंबी साँस ली।",
+      "caption": "Tabhi mere kaan ke paas… kisi ne lambi saans li.",
+      "sfx": "heartbeat_soft",
+      "gap_after": 1.6
+    },
+    {
+      "id": 11,
+      "speaker": "narrator",
+      "shot": "door_slide_shot",
+      "tts": "तभी दरवाज़ा अपने आप खिसक कर खुल गया।",
+      "caption": "Tabhi darwaza apne aap khisak kar khul gaya…",
+      "sfx": "door_slide",
+      "gap_after": 0.45
+    },
+    {
+      "id": 12,
+      "speaker": "narrator",
+      "shot": "girl_enter",
+      "tts": "अंदर एक ख़ूबसूरत लड़की आई, लाल दुपट्टा और शांत मुस्कान।",
+      "caption": "Andar ek khoobsurat ladki aayi, laal dupatta aur shant muskaan.",
+      "sfx": "whoosh",
+      "gap_after": 0.35
+    },
+    {
+      "id": 13,
+      "speaker": "maa",
+      "shot": "girl_walk",
+      "tts": "क्या ये सीट ख़ाली है? बाहर बहुत ठंड है।",
+      "caption": "Kya ye seat khaali hai? Bahar bahut thand hai.",
+      "sfx": "footsteps",
+      "gap_after": 0.35
+    },
+    {
+      "id": 14,
+      "speaker": "narrator",
+      "shot": "girl_eyes_check",
+      "tts": "वो पास आई पर नीचे देखते ही साँस थम गई।",
+      "caption": "Wo paas aayi par neeche dekhte hi saans tham gayi.",
+      "sfx": "heartbeat_soft",
+      "gap_after": 0.35
+    },
+    {
+      "id": 15,
+      "speaker": "narrator",
+      "shot": "girl_feet",
+      "tts": "उसके पैर फ़र्श पर नहीं थे, वो हवा में थी!",
+      "caption": "Uske pair farsh par nahi the, wo hawa mein thi!",
+      "sfx": "drone_swell",
+      "gap_after": 0.45
+    },
+    {
+      "id": 16,
+      "speaker": "narrator",
+      "shot": "window_reflection",
+      "tts": "खिड़की के शीशे में देखा तो वहाँ कोई नहीं था!",
+      "caption": "Khidki ke sheeshe mein dekha to wahan koi nahi tha!",
+      "sfx": "bulb_buzz",
+      "gap_after": 0.4
+    },
+    {
+      "id": 17,
+      "speaker": "maa",
+      "shot": "girl_eyes_check",
+      "tts": "उधर क्या देख रहे हो? मैं तो यहाँ हूँ।",
+      "caption": "Udhar kya dekh rahe ho? Main to yahan hoon.",
+      "sfx": "eerie_sting",
+      "gap_after": 0.6
+    },
+    {
+      "id": 18,
+      "speaker": "narrator",
+      "shot": "door_banging",
+      "tts": "अचानक किसी ने दरवाज़ा पीटा और लाइट लाल हो गई!",
+      "caption": "Achanak kisi ne darwaza peeta aur light laal ho gayi!",
+      "sfx": "door_bang",
+      "gap_after": 0.5
+    },
+    {
+      "id": 19,
+      "speaker": "narrator",
+      "shot": "note_closeup",
+      "tts": "काग़ज़ पलटा, पीछे मेरा नाम लिखा था... और आज की तारीख़।",
+      "caption": "Kaagaz palta, peeche mera naam likha tha… aur aaj ki taareekh.",
+      "sfx": "paper_rustle",
+      "gap_after": 0.7
+    },
+    {
+      "id": 20,
+      "speaker": "narrator",
+      "shot": "turn_around",
+      "tts": "पीछे मुड़ा तो वो ठीक सामने खड़ी थी।",
+      "caption": "Peeche muda to wo theek saamne khadi thi.",
+      "sfx": "whoosh",
+      "gap_after": 1.5
+    },
+    {
+      "id": 21,
+      "speaker": "maa",
+      "shot": "girl_closeup",
+      "tts": "काग़ज़ पढ़ लिया ना? उठना मत।",
+      "caption": "Kaagaz padh liya na? Uthna mat.",
+      "sfx": "heartbeat_fast",
+      "gap_after": 0.45
+    },
+    {
+      "id": 22,
+      "speaker": "whisper",
+      "shot": "climax_closeup",
+      "tts": "अगला स्टेशन… कभी नहीं आएगा।",
+      "caption": "Agla station… kabhi nahi aayega.",
+      "sfx": "climax_boom",
+      "gap_after": 0.0
+    }
+  ]
+}

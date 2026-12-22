@@ -241,45 +241,92 @@ function makeDoorSlideBuffer(ctx: AudioContext): AudioBuffer {
   return buf;
 }
 
+function applyBandpass(samples: Float32Array, freq: number, q: number): Float32Array {
+  const w0 = (2 * Math.PI * freq) / SR;
+  const alpha = Math.sin(w0) / (2 * Math.max(0.2, q));
+  const a0 = 1 + alpha;
+  const b0 = alpha / a0;
+  const b2 = -alpha / a0;
+  const a1 = (-2 * Math.cos(w0)) / a0;
+  const a2 = (1 - alpha) / a0;
+  const out = new Float32Array(samples.length);
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const x0 = samples[i];
+    const y0 = b0 * x0 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x0;
+    y2 = y1;
+    y1 = y0;
+    out[i] = y0;
+  }
+  return out;
+}
+
 function makeDoorBangBuffer(ctx: AudioContext): AudioBuffer {
-  const dur = 1.5;
+  const dur = 1.65;
   const len = Math.floor(dur * SR);
   const buf = ctx.createBuffer(1, len, SR);
   const d = buf.getChannelData(0);
-  const rand = seededNoise(31);
-  for (const [start, amp] of [[0.04, 1.0], [0.34, 0.88], [0.68, 1.0], [1.02, 0.9]] as const) {
+  const rand = seededNoise(79);
+  for (const [start, amp] of [[0.04, 1.0], [0.34, 0.92], [0.68, 1.08], [1.04, 0.96]] as const) {
     const s0 = Math.floor(start * SR);
-    for (let k = 0; k < Math.floor(0.2 * SR); k++) {
+    for (let k = 0; k < Math.floor(0.28 * SR); k++) {
       const i = s0 + k;
       if (i >= len) break;
       const t = k / SR;
-      const freq = 92 * Math.exp(-t * 18) + 40;
-      const thump = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 26);
-      const crack = rand() * Math.exp(-t * 135) * 0.65;
-      d[i] += amp * (thump * 0.88 + crack) * 0.72;
+      const freq = 104 * Math.exp(-t * 17) + 36;
+      const body = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 21);
+      const rattle = Math.sin(2 * Math.PI * (240 + Math.sin(t * 75) * 35) * t) * Math.exp(-t * 28) * 0.32;
+      const crack = rand() * Math.exp(-t * 120) * 0.72;
+      d[i] += Math.tanh((body * 1.1 + rattle + crack) * 1.3) * amp * 0.85;
     }
   }
   return buf;
 }
 
 function makeHeartbeatBuffer(ctx: AudioContext, fast: boolean): AudioBuffer {
-  const dur = fast ? 1.6 : 2.1;
+  const dur = fast ? 2.4 : 3.2;
   const len = Math.floor(dur * SR);
   const buf = ctx.createBuffer(1, len, SR);
   const d = buf.getChannelData(0);
-  const beats = fast
-    ? [[0.04, 62, 0.95], [0.22, 48, 0.7], [0.64, 64, 0.95], [0.82, 50, 0.72], [1.22, 66, 1.0]]
-    : [[0.05, 56, 0.9], [0.29, 44, 0.62], [1.05, 56, 0.88], [1.29, 44, 0.6]];
-  for (const [start, f0, amp] of beats) {
-    const s0 = Math.floor(start * SR);
-    for (let k = 0; k < Math.floor(0.22 * SR); k++) {
-      const i = s0 + k;
-      if (i >= len) break;
-      const t = k / SR;
-      const env = Math.min(1, t / 0.01) * Math.exp(-t * 19);
-      const f = f0 * Math.exp(-t * 4) + 26;
-      d[i] += amp * Math.sin(2 * Math.PI * f * t) * env * 0.75;
+  const rand = seededNoise(fast ? 101 : 97);
+  const cycles: Array<[number, number]> = fast
+    ? [[0.04, 1.0], [0.64, 1.05], [1.18, 1.12], [1.68, 1.18]]
+    : [[0.06, 0.96], [1.14, 1.02], [2.22, 1.08]];
+  const gap = fast ? 0.165 : 0.25;
+
+  for (const [cStart, gain] of cycles) {
+    for (const [isDub, offset, baseF, amp] of [
+      [false, 0, 62, 0.92],
+      [true, gap, 76, 1.12],
+    ] as const) {
+      const s0 = Math.floor((cStart + offset) * SR);
+      const beatLen = Math.floor(0.32 * SR);
+      let lp = 0;
+      let lp2 = 0;
+      let ph = 0;
+      for (let k = 0; k < beatLen; k++) {
+        const i = s0 + k;
+        if (i >= len) break;
+        const t = k / SR;
+        const atk = Math.min(1, t / (isDub ? 0.011 : 0.018));
+        const env = atk * Math.exp(-t * (isDub ? 15.5 : 12.5));
+        const freq = baseF * Math.exp(-t * 14) + (isDub ? 34 : 29);
+        ph += (2 * Math.PI * freq) / SR;
+        const sub = Math.sin(ph) * 0.85 + Math.sin(ph * 2) * 0.32;
+        lp = lp * 0.91 + rand() * 0.09;
+        lp2 = lp2 * 0.88 + lp * 0.12;
+        const valve = lp2 * Math.exp(-t * 24) * 2.8;
+        d[i] += Math.tanh((sub + valve) * 1.45) * env * amp * gain * 0.82;
+      }
     }
+  }
+  for (let i = 0; i < len; i++) {
+    d[i] = Math.tanh(d[i] * 1.15) * 0.95;
   }
   return buf;
 }
@@ -299,12 +346,88 @@ function makeStingBuffer(ctx: AudioContext, climax = false): AudioBuffer {
   return buf;
 }
 
+/**
+ * Close-mic terrified human breathing: tense trembling inhale, silence hold, raspy exhale.
+ */
+function makeBreathBuffer(ctx: AudioContext): AudioBuffer {
+  const dur = 2.35;
+  const len = Math.floor(dur * SR);
+  const buf = ctx.createBuffer(1, len, SR);
+  const d = buf.getChannelData(0);
+  const rand = seededNoise(13);
+  const raw = new Float32Array(len);
+  for (let i = 0; i < len; i++) raw[i] = rand();
+
+  const chest = applyBandpass(raw, 330, 2.2);
+  const mouth = applyBandpass(raw, 1120, 1.9);
+  const air = applyBandpass(raw, 2650, 1.5);
+
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    if (t < 0.88) {
+      const p = t / 0.88;
+      const env = Math.sin(Math.PI * p) ** 1.3 * (0.72 + 0.28 * Math.sin(t * 36) ** 2);
+      const sig = chest[i] * 0.65 + mouth[i] * 1.45 + air[i] * 0.95;
+      d[i] = Math.tanh(sig * env * 4.2) * 0.88;
+    } else if (t < 1.14) {
+      d[i] = 0;
+    } else {
+      const p = (t - 1.14) / (dur - 1.14);
+      const tremor = 0.82 + 0.18 * Math.sin(t * 48);
+      const env = Math.min(1, p / 0.12) * Math.exp(-p * 2.15) * tremor;
+      const sig = chest[i] * 1.9 + mouth[i] * 1.25 + air[i] * 0.45;
+      d[i] = Math.tanh(sig * env * 4.8) * 0.94;
+    }
+  }
+  return buf;
+}
+
+/**
+ * Sharp layered horror shriek with sub-drop impact synced to climax lunge.
+ */
+function makeScreamBuffer(ctx: AudioContext): AudioBuffer {
+  const dur = 1.35;
+  const len = Math.floor(dur * SR);
+  const buf = ctx.createBuffer(1, len, SR);
+  const d = buf.getChannelData(0);
+  const rand = seededNoise(5);
+  let ph = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    ph += (860 + 780 * Math.min(1, t * 7) + 110 * Math.sin(t * 175)) / SR;
+    const saw =
+      ((2 * ((ph * 1.0) % 1) - 1) +
+        (2 * ((ph * 1.06) % 1) - 1) +
+        (2 * ((ph * 1.49) % 1) - 1)) /
+      3;
+    const sub = Math.sin(2 * Math.PI * (95 * Math.exp(-t * 4.5) + 32) * t) * 0.55;
+    const env = Math.min(1, t / 0.008) * Math.exp(-t * 2.2);
+    d[i] = Math.tanh((saw * 0.72 + rand() * 0.28 + sub) * env * 1.4) * 0.92;
+  }
+  return buf;
+}
+
+export type ChaabiAudioCue = 'breath' | 'breath_panic' | 'scream';
+
+const REAL_SFX_KEYS: ReadonlyArray<NonNullable<ChaabiSfx> | ChaabiAudioCue> = [
+  'heartbeat_soft',
+  'heartbeat_fast',
+  'breath',
+  'breath_panic',
+  'door_bang',
+  'whoosh',
+  'climax_boom',
+  'scream',
+  'drone_swell',
+];
+
 export class ChaabiAudioPreview {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private streamDest: MediaStreamAudioDestinationNode | null = null;
   private droneSrc: AudioBufferSourceNode | null = null;
-  private buffers: Partial<Record<NonNullable<ChaabiSfx> | 'drone', AudioBuffer>> = {};
+  private buffers: Partial<Record<NonNullable<ChaabiSfx> | 'drone' | ChaabiAudioCue, AudioBuffer>> = {};
+  private realSfxPromise: Promise<void> | null = null;
   private muted = false;
   private voiceEnabled = true;
 
@@ -339,11 +462,41 @@ export class ChaabiAudioPreview {
       this.buffers.drone_swell = makeStingBuffer(this.ctx, false);
       this.buffers.eerie_sting = makeStingBuffer(this.ctx, false);
       this.buffers.climax_boom = makeStingBuffer(this.ctx, true);
+      this.buffers.breath = makeBreathBuffer(this.ctx);
+      this.buffers.breath_panic = makeBreathBuffer(this.ctx);
+      this.buffers.scream = makeScreamBuffer(this.ctx);
+
+      this.realSfxPromise = this.preloadRealSfx(this.ctx);
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
     }
     return this.ctx;
+  }
+
+  private async preloadRealSfx(ctx: AudioContext): Promise<void> {
+    await Promise.all(
+      REAL_SFX_KEYS.map(async (key) => {
+        try {
+          const res = await fetch(`/sfx/${key}.mp3`);
+          if (!res.ok) return;
+          const arr = await res.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arr);
+          this.buffers[key] = decoded;
+        } catch {
+          // Keep synthesized fallback buffer if fetch or decode fails
+        }
+      })
+    );
+  }
+
+  public async waitForRealSfx(timeoutMs = 2500): Promise<void> {
+    this.ensureContext();
+    if (!this.realSfxPromise) return;
+    await Promise.race([
+      this.realSfxPromise,
+      new Promise<void>((resolve) => window.setTimeout(resolve, timeoutMs)),
+    ]);
   }
 
   public getAudioStream(): MediaStream | null {
@@ -400,11 +553,34 @@ export class ChaabiAudioPreview {
     src.buffer = buf;
     const g = ctx.createGain();
     g.gain.value =
-      sfx === 'door_bang' || sfx === 'climax_boom'
+      sfx === 'door_bang'
         ? 0.78
-        : sfx === 'brake_screech' || sfx === 'whoosh'
-          ? 0.62
-          : 0.52;
+        : sfx === 'climax_boom'
+          ? 0.92
+          : sfx === 'heartbeat_fast'
+            ? 0.82
+            : sfx === 'heartbeat_soft'
+              ? 0.72
+              : sfx === 'drone_swell'
+                ? 0.62
+                : sfx === 'brake_screech' || sfx === 'whoosh'
+                  ? 0.66
+                  : 0.54;
+    src.connect(g);
+    g.connect(this.master);
+    src.start();
+  }
+
+  public playCue(cue: ChaabiAudioCue, gain = 0.72) {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.master) return;
+    const buf = this.buffers[cue];
+    if (!buf) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = gain;
     src.connect(g);
     g.connect(this.master);
     src.start();

@@ -90,6 +90,8 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
   const isPlayingRef = useRef<boolean>(false);
   const lastSfxIdxRef = useRef<number>(-1);
   const lastSpokenIdxRef = useRef<number>(-1);
+  const lastBreathKeyRef = useRef<string>('');
+  const screamFiredRef = useRef<boolean>(false);
   const cancelRecordRef = useRef<boolean>(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
 
@@ -178,6 +180,8 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
     onActiveIndexChange(si);
     lastSfxIdxRef.current = -1;
     lastSpokenIdxRef.current = -1;
+    lastBreathKeyRef.current = '';
+    screamFiredRef.current = false;
     audioRef.current?.stopVoice();
     drawAtTime(clamped);
 
@@ -264,6 +268,33 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
         }
       }
 
+      if (seg) {
+        if (seg.gap_after >= 1.4 && nextT >= seg.end + 0.02) {
+          const key = `gap-${si}`;
+          if (lastBreathKeyRef.current !== key) {
+            lastBreathKeyRef.current = key;
+            audioRef.current?.playCue('breath', 0.9);
+          }
+        }
+        if (
+          (seg.shot === 'girl_feet' || seg.shot === 'girl_closeup') &&
+          nextT >= Math.max(0, seg.start - 0.4)
+        ) {
+          const key = `pre-${si}`;
+          if (lastBreathKeyRef.current !== key) {
+            lastBreathKeyRef.current = key;
+            audioRef.current?.playCue('breath_panic', 0.72);
+          }
+        }
+        if (si === timeline.segments.length - 1) {
+          const lungeAt = seg.shotStart + 0.69 * (seg.shotEnd - seg.shotStart);
+          if (nextT >= lungeAt && !screamFiredRef.current) {
+            screamFiredRef.current = true;
+            audioRef.current?.playCue('scream', 0.82);
+          }
+        }
+      }
+
       drawAtTime(nextT);
 
       if (sc.isSoftwareGl) {
@@ -298,6 +329,8 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
       setCurrentTime(0);
       lastSfxIdxRef.current = -1;
       lastSpokenIdxRef.current = -1;
+      lastBreathKeyRef.current = '';
+      screamFiredRef.current = false;
     }
     isPlayingRef.current = true;
     setIsPlaying(true);
@@ -313,6 +346,8 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
     onActiveIndexChange(0);
     lastSfxIdxRef.current = -1;
     lastSpokenIdxRef.current = -1;
+    lastBreathKeyRef.current = '';
+    screamFiredRef.current = false;
     drawAtTime(0);
     if (!isPlayingRef.current) {
       audioRef.current?.ensureContext();
@@ -332,6 +367,8 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
     onActiveIndexChange(si);
     lastSfxIdxRef.current = -1;
     lastSpokenIdxRef.current = -1;
+    lastBreathKeyRef.current = '';
+    screamFiredRef.current = false;
     audioRef.current?.stopVoice();
     drawAtTime(t);
   };
@@ -374,6 +411,7 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
       const rCtx = recCanvas.getContext('2d')!;
 
       audio.ensureContext();
+      await audio.waitForRealSfx();
       audio.setMuted(false);
       audio.startDrone();
 
@@ -411,6 +449,8 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
       const total = timeline.totalDuration;
       const startWall = performance.now();
       let lastSfx = -1;
+      let lastBreathKey = '';
+      let screamFired = false;
 
       await new Promise<void>((resolve) => {
         const step = () => {
@@ -426,6 +466,30 @@ export const Chaabi3DStage: React.FC<Chaabi3DStageProps> = ({
           if (seg.sfx && t >= seg.start && lastSfx !== si) {
             lastSfx = si;
             audio.playSfx(seg.sfx);
+          }
+          if (seg.gap_after >= 1.4 && t >= seg.end + 0.02) {
+            const key = `gap-${si}`;
+            if (lastBreathKey !== key) {
+              lastBreathKey = key;
+              audio.playCue('breath', 0.9);
+            }
+          }
+          if (
+            (seg.shot === 'girl_feet' || seg.shot === 'girl_closeup') &&
+            t >= Math.max(0, seg.start - 0.4)
+          ) {
+            const key = `pre-${si}`;
+            if (lastBreathKey !== key) {
+              lastBreathKey = key;
+              audio.playCue('breath_panic', 0.72);
+            }
+          }
+          if (si === timeline.segments.length - 1) {
+            const lungeAt = seg.shotStart + 0.69 * (seg.shotEnd - seg.shotStart);
+            if (t >= lungeAt && !screamFired) {
+              screamFired = true;
+              audio.playCue('scream', 0.82);
+            }
           }
 
           // Render 3D scene and composite onto recording canvas

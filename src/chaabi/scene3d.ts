@@ -9,6 +9,7 @@ import {
   createTrainDisplayTexture,
   createTrainFloorTexture,
   createTrainWallTexture,
+  createWarningNoteBackTexture,
   createWarningNoteTexture,
 } from './textures';
 
@@ -139,17 +140,17 @@ const SHOT_CAMERAS: Record<Exclude<ChaabiShot, 'turn_around'>, CameraKeyframe> =
     fov: 44,
   },
   girl_closeup: {
-    fromPos: [0.0, 1.56, 0.72],
-    toPos: [0.0, 1.6, 1.02],
-    fromLook: [0.0, 1.61, 1.95],
-    toLook: [0.0, 1.62, 1.95],
+    fromPos: [0.0, 1.63, 0.78],
+    toPos: [0.0, 1.64, 1.06],
+    fromLook: [0.0, 1.56, 1.95],
+    toLook: [0.0, 1.57, 1.95],
     fov: 38,
   },
   climax_closeup: {
-    fromPos: [0.0, 1.58, 0.98],
-    toPos: [0.0, 1.61, 1.28],
-    fromLook: [0.0, 1.63, 1.95],
-    toLook: [0.0, 1.63, 1.95],
+    fromPos: [0.0, 1.63, 1.04],
+    toPos: [0.0, 1.63, 1.28],
+    fromLook: [0.0, 1.57, 1.95],
+    toLook: [0.0, 1.57, 1.95],
     fov: 36,
   },
 };
@@ -194,7 +195,10 @@ export class Chaabi3DScene {
   private coachLights: THREE.PointLight[] = [];
   private tubelightMats: THREE.MeshStandardMaterial[] = [];
   private redEmergencyLight!: THREE.PointLight;
+  private girlFaceLight!: THREE.PointLight;
   private forestTex!: THREE.CanvasTexture;
+  private noteFrontTex!: THREE.CanvasTexture;
+  private noteBackTex!: THREE.CanvasTexture;
   private displayMat!: THREE.MeshStandardMaterial;
   private displayNormalTex!: THREE.CanvasTexture;
   private displayAlertTex!: THREE.CanvasTexture;
@@ -208,6 +212,7 @@ export class Chaabi3DScene {
   private disposables: Array<{ dispose: () => void }> = [];
   private forestScrollOffset = 0;
   private displayAlertActive = false;
+  private noteBackActive = false;
 
   constructor(canvas: HTMLCanvasElement, width: number, height: number, forceSoftware = false) {
     this.isSoftwareGl = forceSoftware || detectSoftwareGl();
@@ -220,19 +225,20 @@ export class Chaabi3DScene {
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.24;
+    this.renderer.toneMappingExposure = 1.08;
     this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height, false);
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x040710);
-    this.scene.fog = new THREE.FogExp2(0x050812, 0.082);
+    this.scene.background = new THREE.Color(0x03050a);
+    this.scene.fog = new THREE.FogExp2(0x03050a, 0.115);
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.pmremRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     this.scene.environment = this.pmremRT.texture;
+    this.scene.environmentIntensity = 0.26;
     pmrem.dispose();
 
     this.camera = new THREE.PerspectiveCamera(54, width / height, 0.08, 40);
@@ -243,7 +249,10 @@ export class Chaabi3DScene {
     const floorTex = createTrainFloorTexture(aniso);
     const seatTex = createSeatFabricTexture(aniso);
     const noteTex = createWarningNoteTexture();
+    const noteBackTex = createWarningNoteBackTexture();
     const speakerTex = createSpeakerGrilleTexture();
+    this.noteFrontTex = noteTex;
+    this.noteBackTex = noteBackTex;
     this.forestTex = createNightForestStripTexture();
     this.displayNormalTex = createTrainDisplayTexture('LAST LOCAL  01:33', '#fbbf24');
     this.displayAlertTex = createTrainDisplayTexture('NO STATION', '#ff3344');
@@ -252,6 +261,7 @@ export class Chaabi3DScene {
       floorTex,
       seatTex,
       noteTex,
+      noteBackTex,
       speakerTex,
       this.forestTex,
       this.displayNormalTex,
@@ -279,21 +289,26 @@ export class Chaabi3DScene {
   }
 
   private buildLighting() {
-    this.hemiLight = new THREE.HemisphereLight(0x5274ad, 0x101420, 0.52);
+    this.hemiLight = new THREE.HemisphereLight(0x36527f, 0x07090f, 0.24);
     this.scene.add(this.hemiLight);
 
-    // Three ceiling fluorescent point lights spaced along the carriage
+    // Cold sickly night fluorescent ceiling lights spaced along the carriage
     for (const lz of [-3.4, 0.2, 3.6]) {
-      const pl = new THREE.PointLight(0xd2e6ff, 4.4, 11, 1.65);
+      const pl = new THREE.PointLight(0xb7d4e6, 3.0, 9.5, 1.85);
       pl.position.set(0, 2.38, lz);
       this.scene.add(pl);
       this.coachLights.push(pl);
     }
 
-    // Emergency crimson backlight for twist & climax
-    this.redEmergencyLight = new THREE.PointLight(0xff1e2d, 0, 12, 1.5);
-    this.redEmergencyLight.position.set(0, 2.1, 0.6);
+    // Emergency crimson backlight for twist & climax (casts dramatic red rim behind ghost girl)
+    this.redEmergencyLight = new THREE.PointLight(0xff1428, 0, 12, 1.4);
+    this.redEmergencyLight.position.set(0, 2.05, 2.55);
     this.scene.add(this.redEmergencyLight);
+
+    // Eerie pale uplight right beneath ghost girl's chin during close-ups
+    this.girlFaceLight = new THREE.PointLight(0xcfe4f8, 0, 2.8, 1.7);
+    this.girlFaceLight.position.set(0, 1.38, 1.42);
+    this.scene.add(this.girlFaceLight);
   }
 
   private buildTrainCoach(
@@ -608,6 +623,22 @@ export class Chaabi3DScene {
         this.camera.position.y += Math.cos(globalTime * 63) * amp * 0.7;
       }
 
+      // Smooth jumpscare lunge synced to climax scream cue (stays well in front of girl at z = 1.95)
+      if (shot === 'climax_closeup' && localProgress >= 0.69) {
+        const lunge = smoothstep(Math.min(1, (localProgress - 0.69) / 0.14));
+        this.camera.position.z += lunge * 0.16;
+      }
+
+      // On the late twist note flip (line 19), reframe onto the held note back side
+      if (shot === 'note_closeup' && globalTime > 48) {
+        this.camera.position.set(
+          THREE.MathUtils.lerp(-0.2, -0.32, p),
+          THREE.MathUtils.lerp(1.04, 0.98, p),
+          THREE.MathUtils.lerp(-0.14, -0.32, p)
+        );
+        _camLook.set(-0.74, 0.86, -0.53);
+      }
+
       const targetFov = kf.fov ?? 52;
       if (Math.abs(this.camera.fov - targetFov) > 0.05) {
         this.camera.fov = targetFov;
@@ -643,19 +674,26 @@ export class Chaabi3DScene {
       shot === 'girl_closeup' ||
       shot === 'climax_closeup';
 
-    const whiteIntensity = isBlackout ? 0.05 : isRedAlert ? 0.25 : 4.2;
-    const redIntensity = isRedAlert ? 4.4 + Math.sin(globalTime * 5.2) * 0.8 : 0.0;
-    const tubeEmissive = isBlackout ? 0.02 : isRedAlert ? 0.18 : 2.1;
+    const whiteIntensity = isBlackout ? 0.04 : isRedAlert ? 0.18 : 3.0;
+    const redIntensity = isRedAlert ? 5.2 + Math.sin(globalTime * 5.2) * 0.9 : 0.0;
+    const tubeEmissive = isBlackout ? 0.015 : isRedAlert ? 0.16 : 1.7;
 
-    this.hemiLight.intensity = isBlackout ? 0.06 : isRedAlert ? 0.2 : 0.52;
+    this.scene.environmentIntensity = isBlackout ? 0.05 : isRedAlert ? 0.13 : 0.26;
+    this.hemiLight.intensity = isBlackout ? 0.04 : isRedAlert ? 0.12 : 0.24;
     this.coachLights.forEach((l) => {
       l.intensity = whiteIntensity;
     });
     this.tubelightMats.forEach((m) => {
-      m.emissive.setHex(isRedAlert ? 0xff2b3a : 0xcce2ff);
-      m.emissiveIntensity = isRedAlert ? 1.8 : tubeEmissive;
+      m.emissive.setHex(isRedAlert ? 0xff1e2d : 0xb7d4e6);
+      m.emissiveIntensity = isRedAlert ? 1.35 : tubeEmissive;
     });
     this.redEmergencyLight.intensity = redIntensity;
+    this.girlFaceLight.intensity =
+      shot === 'girl_closeup'
+        ? 0.95
+        : shot === 'climax_closeup'
+          ? 1.35 + (localProgress >= 0.69 ? 0.5 : 0)
+          : 0.0;
 
     // Switch overhead LED sign to NO STATION once train stops
     const wantAlert =
@@ -689,12 +727,19 @@ export class Chaabi3DScene {
       this.slidingDoor.position.x = 0;
     }
 
-    // Keep protagonist seated holding the note once picked up
-    const holdingNote = shot === 'note_read' || shot === 'train_brake' || wantAlert;
+    // Keep protagonist seated holding the note once picked up; swap to flipped back side on late twist
+    const isFlippedNote = shot === 'note_closeup' && globalTime > 48;
+    const holdingNote = shot === 'note_read' || shot === 'train_brake' || isFlippedNote || wantAlert;
     this.seatNote.visible = !holdingNote;
     this.protagonist.noteMesh.visible = holdingNote;
+    if (isFlippedNote !== this.noteBackActive) {
+      this.noteBackActive = isFlippedNote;
+      const nMat = this.protagonist.noteMesh.material as THREE.MeshStandardMaterial;
+      nMat.map = isFlippedNote ? this.noteBackTex : this.noteFrontTex;
+      nMat.needsUpdate = true;
+    }
 
-    // 5. Ghost Girl ("Anjaan Ladki") placement, hover, and creepy face twist
+    // 5. Ghost Girl ("Anjaan Ladki") placement, hover, flying hair wind, and horror face twist
     const showGirl =
       shot === 'girl_enter' ||
       shot === 'girl_walk' ||
@@ -710,23 +755,26 @@ export class Chaabi3DScene {
         this.ghostGirl.group.position.set(0, 0, -6.2 + p * 0.9);
         this.ghostGirl.group.rotation.y = 0;
         this.ghostGirl.setCreepy(false);
-        this.ghostGirl.setHoverHeight(0.06, globalTime);
+        this.ghostGirl.setHoverHeight(0.06, globalTime, 0.2);
       } else if (shot === 'girl_walk') {
         this.ghostGirl.group.position.set(0, 0, -5.3 + p * 1.4);
         this.ghostGirl.group.rotation.y = 0;
         this.ghostGirl.setCreepy(false);
-        this.ghostGirl.setHoverHeight(0.08, globalTime);
+        this.ghostGirl.setHoverHeight(0.08, globalTime, 0.35);
       } else if (shot === 'girl_eyes_check' || shot === 'girl_feet') {
         this.ghostGirl.group.position.set(0, 0, -3.55);
         this.ghostGirl.group.rotation.y = 0;
-        this.ghostGirl.setCreepy(shot === 'girl_eyes_check' && p > 0.7);
-        this.ghostGirl.setHoverHeight(0.11, globalTime);
+        this.ghostGirl.setCreepy(shot === 'girl_eyes_check' && p > 0.65);
+        this.ghostGirl.setHoverHeight(0.11, globalTime, shot === 'girl_eyes_check' && p > 0.65 ? 0.9 : 0.3);
       } else {
         // Behind protagonist (facing -Z toward the turned-around camera!)
         this.ghostGirl.group.position.set(0, 0, 1.95);
         this.ghostGirl.group.rotation.y = Math.PI;
-        this.ghostGirl.setCreepy(shot === 'girl_closeup' || shot === 'climax_closeup' || p > 0.75);
-        this.ghostGirl.setHoverHeight(0.11, globalTime);
+        const creepyNow = shot === 'girl_closeup' || shot === 'climax_closeup' || p > 0.72;
+        this.ghostGirl.setCreepy(creepyNow);
+        const windBoost =
+          shot === 'climax_closeup' ? (localProgress >= 0.69 ? 1.8 : 1.15) : shot === 'girl_closeup' ? 0.85 : 0.4;
+        this.ghostGirl.setHoverHeight(0.11, globalTime, windBoost);
       }
     }
 

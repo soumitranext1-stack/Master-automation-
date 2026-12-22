@@ -51,7 +51,7 @@ export const ChaabiScriptPanel: React.FC<ChaabiScriptPanelProps> = ({
         {tab === 'storyboard' && (
           <>
             <div className="flex items-center justify-between px-1 pb-2 border-b border-[#192238] text-xs text-slate-400">
-              <span>Target length: 75–90 sec</span>
+              <span>Target length: {timeline.story.min_duration_sec}–{timeline.story.max_duration_sec} sec</span>
               <span className="font-mono text-slate-200">Est. {formatSec(timeline.totalDuration)}</span>
             </div>
 
@@ -120,8 +120,10 @@ export const ChaabiScriptPanel: React.FC<ChaabiScriptPanelProps> = ({
               <p className="font-semibold text-white">GitHub Actions Manual Run Only</p>
               <p className="text-slate-400 leading-relaxed">
                 Daily auto-schedule is OFF. GitHub Actions renders the final{' '}
-                <strong className="text-slate-100">1080×1920 MP4 (75–90s)</strong> with{' '}
-                <code className="font-mono text-slate-200">edge-tts</code> Hindi voices, silence trimming, speech ducking, <code className="font-mono text-slate-200">-14 LUFS</code> loudnorm, scary SFX &amp; whooshes, and Hinglish captions.
+                <strong className="text-slate-100">
+                  1080×1920 MP4 ({timeline.story.min_duration_sec}–{timeline.story.max_duration_sec}s)
+                </strong> with{' '}
+                <code className="font-mono text-slate-200">edge-tts</code> Hindi voices, silence trimming, speech ducking, <code className="font-mono text-slate-200">-14 LUFS</code> loudnorm, scary SFX (whooshes, breath &amp; scream), and Hinglish captions.
               </p>
               <ol className="list-decimal list-inside space-y-1.5 text-slate-300 pt-1">
                 <li>Open GitHub repository → <strong className="text-white">Actions</strong> tab</li>

@@ -55,7 +55,7 @@ export default function App() {
                 </span>
               </h1>
               <p className="text-xs text-slate-400">
-                75–90s • 3D night train • detailed characters • edge-tts voices • Hinglish captions
+                {STORY.min_duration_sec}–{STORY.max_duration_sec}s • 3D night train • detailed characters • edge-tts voices • Hinglish captions
               </p>
             </div>
           </div>

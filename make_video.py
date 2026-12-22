@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Aakhiri Train — 3D Hindi Horror Reel Generator (75-90s, 1080x1920 MP4).
+"""Aakhiri Train — 3D Hindi Horror Reel Generator (75-120s, 1080x1920 MP4).
 
 Pipeline:
-1. Synthesizes Hindi voices via edge-tts with natural pacing:
-   - narrator: hi-IN-MadhurNeural (-2%, -1Hz)
+1. Synthesizes Hindi voices via edge-tts with dark horror pacing:
+   - narrator: hi-IN-MadhurNeural (-8%, -5Hz)
    - protagonist: hi-IN-MadhurNeural (+1%, +1Hz)
-   - maa (girl): hi-IN-SwaraNeural (-1%, +0Hz)
+   - maa (girl): hi-IN-SwaraNeural (-14%, -8Hz, subtle ghost echo)
    - watchman (announcer): tests multilingual male voice first, falls back to Madhur
-   - whisper: protagonist's voice (-15%, -6Hz, light echo only)
+   - whisper: protagonist's voice (-22%, -14Hz, chilling dual-tap echo)
 2. Trims leading/trailing silence from each TTS clip
-3. Generates dark horror train ambience and full SFX bank (including whooshes)
+3. Generates dark horror train ambience and full SFX bank (whooshes, breath, scream)
 4. Ducks ambience and SFX under speech via sidechaincompress
 5. Normalizes final audio with loudnorm (-14 LUFS)
 6. Burns Hinglish ASS subtitles onto headless Three.js 3D frames via ffmpeg
-7. Verifies video stream, duration (75-90s), and audible AAC audio
+7. Verifies video stream, duration (min_duration_sec-max_duration_sec), and audible AAC audio
 """
 
 from __future__ import annotations
@@ -36,6 +36,8 @@ ROOT = Path(__file__).resolve().parent
 STORY_PATH = ROOT / "chaabi_story.json"
 RENDER_SCRIPT = ROOT / "scripts" / "render_chaabi_3d.mjs"
 OUTPUT_DIR = ROOT / "output"
+CUSTOM_SFX_DIR = ROOT / "sfx"
+BUNDLED_SFX_DIR = ROOT / "public" / "sfx"
 OUT_MP4 = OUTPUT_DIR / "aakhiri_train_3d.mp4"
 
 W, H = 1080, 1920
@@ -59,8 +61,8 @@ WATCHMAN_CANDIDATES: list[tuple[str, str, str]] = [
 SPEAKER_FALLBACKS: dict[str, list[tuple[str, str, str]]] = {
     "narrator": [
         ("hi-IN-MadhurNeural", "-8%", "-5Hz"),
-        ("en-US-AndrewMultilingualNeural", "-2%", "-1Hz"),
-        ("en-US-BrianMultilingualNeural", "-2%", "-1Hz"),
+        ("en-US-AndrewMultilingualNeural", "-6%", "-4Hz"),
+        ("en-US-BrianMultilingualNeural", "-6%", "-4Hz"),
     ],
     "protagonist": [
         ("hi-IN-MadhurNeural", "+1%", "+1Hz"),
@@ -69,14 +71,14 @@ SPEAKER_FALLBACKS: dict[str, list[tuple[str, str, str]]] = {
     ],
     "maa": [
         ("hi-IN-SwaraNeural", "-14%", "-8Hz"),
-        ("en-US-AvaMultilingualNeural", "-1%", "+0Hz"),
-        ("en-US-EmmaMultilingualNeural", "-1%", "+0Hz"),
+        ("en-US-AvaMultilingualNeural", "-10%", "-6Hz"),
+        ("en-US-EmmaMultilingualNeural", "-10%", "-6Hz"),
     ],
     "watchman": WATCHMAN_CANDIDATES,
     "whisper": [
         ("hi-IN-MadhurNeural", "-22%", "-14Hz"),
-        ("en-US-AndrewMultilingualNeural", "-15%", "-6Hz"),
-        ("en-US-BrianMultilingualNeural", "-15%", "-6Hz"),
+        ("en-US-AndrewMultilingualNeural", "-18%", "-10Hz"),
+        ("en-US-BrianMultilingualNeural", "-18%", "-10Hz"),
     ],
 }
 
@@ -205,7 +207,7 @@ async def synthesize_tts(text: str, speaker: str, out_mp3: Path) -> str:
 
 
 def mp3_to_trimmed_wav(mp3_path: Path, wav_path: Path, whisper: bool = False, ghost: bool = False) -> None:
-    """Convert MP3 to mono WAV, trim leading/trailing silence, and apply light whisper echo."""
+    """Convert MP3 to mono WAV, trim leading/trailing silence, and apply echo for whisper/ghost lines."""
     filters = [
         "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-42dB",
         "areverse",
@@ -213,9 +215,10 @@ def mp3_to_trimmed_wav(mp3_path: Path, wav_path: Path, whisper: bool = False, gh
         "areverse",
     ]
     if whisper:
-        # Light echo only for protagonist's whispered voice
+        # Chilling dual-tap echo for the final whisper twist
         filters.append("aecho=0.8:0.88:60|140:0.35|0.22")
     elif ghost:
+        # Subtle ghostly echo for the mysterious girl's voice
         filters.append("aecho=0.8:0.85:90|180:0.28|0.16")
     run_cmd(
         [
@@ -442,45 +445,103 @@ def gen_bulb_buzz(path: Path) -> None:
     write_wav_mono(path, out)
 
 
+def _biquad_bandpass(samples: list[float], freq: float, q: float) -> list[float]:
+    """Simple zero-dependency biquad bandpass filter for formant vocal/breath shaping."""
+    w0 = 2.0 * math.pi * freq / SR
+    alpha = math.sin(w0) / (2.0 * max(0.2, q))
+    b0 = alpha
+    b2 = -alpha
+    a0 = 1.0 + alpha
+    a1 = -2.0 * math.cos(w0)
+    a2 = 1.0 - alpha
+    b0 /= a0
+    b2 /= a0
+    a1 /= a0
+    a2 /= a0
+    x1 = x2 = y1 = y2 = 0.0
+    out = [0.0] * len(samples)
+    for i, x0 in enumerate(samples):
+        y0 = b0 * x0 + b2 * x2 - a1 * y1 - a2 * y2
+        x2 = x1
+        x1 = x0
+        y2 = y1
+        y1 = y0
+        out[i] = y0
+    return out
+
+
 def gen_heartbeat(path: Path, fast: bool = False) -> None:
-    dur = 1.65 if fast else 2.2
+    """Heavy chest-thumping lub-DUB heartbeat with sub-bass, valve body, and blood-rush pulse."""
+    rng = random.Random(101 if fast else 97)
+    dur = 2.4 if fast else 3.2
     total = int(dur * SR)
     out = [0.0] * total
-    beats = (
-        [(0.04, 62.0, 0.96), (0.22, 48.0, 0.72), (0.64, 64.0, 0.96), (0.82, 50.0, 0.74), (1.22, 66.0, 1.0)]
-        if fast
-        else [(0.05, 56.0, 0.92), (0.29, 44.0, 0.64), (1.05, 56.0, 0.88), (1.29, 44.0, 0.60)]
-    )
-    for start, base_f, amp in beats:
-        s0 = int(start * SR)
-        for k in range(int(0.24 * SR)):
-            idx = s0 + k
-            if idx >= total:
-                break
-            t = k / SR
-            env = min(1.0, t / 0.012) * math.exp(-t * 19.0)
-            freq = base_f * math.exp(-t * 4.0) + 27.0
-            thump = math.sin(2.0 * math.pi * freq * t) + 0.35 * math.sin(2.0 * math.pi * freq * 0.5 * t)
-            out[idx] += amp * thump * env * 0.85
-    write_wav_mono(path, out)
+
+    if fast:
+        # Panicked racing heartbeat accelerating slightly
+        cycles = [(0.04, 1.0), (0.64, 1.05), (1.18, 1.12), (1.68, 1.18)]
+        gap = 0.165
+    else:
+        # Slow ominous heavy heartbeat
+        cycles = [(0.06, 0.96), (1.14, 1.02), (2.22, 1.08)]
+        gap = 0.25
+
+    two_pi = 2.0 * math.pi
+    for c_start, gain in cycles:
+        for is_dub, offset, base_f, amp in (
+            (False, 0.0, 62.0, 0.92),
+            (True, gap, 76.0, 1.12),
+        ):
+            s0 = int((c_start + offset) * SR)
+            beat_len = int(0.32 * SR)
+            lp = 0.0
+            lp2 = 0.0
+            ph = 0.0
+            for k in range(beat_len):
+                idx = s0 + k
+                if idx >= total:
+                    break
+                t = k / SR
+                # Realistic muscle attack + resonant decay
+                atk = min(1.0, t / (0.011 if is_dub else 0.018))
+                env = atk * math.exp(-t * (15.5 if is_dub else 12.5))
+
+                # Pitch drops down into chest sub-bass (audible on phone speakers via 2nd harmonic)
+                freq = base_f * math.exp(-t * 14.0) + (34.0 if is_dub else 29.0)
+                ph += two_pi * freq / SR
+                sub = math.sin(ph) * 0.85 + math.sin(ph * 2.0) * 0.32
+
+                # Muffled blood-valve lowpass transient
+                raw = rng.uniform(-1.0, 1.0)
+                lp = lp * 0.91 + raw * 0.09
+                lp2 = lp2 * 0.88 + lp * 0.12
+                valve = lp2 * math.exp(-t * 24.0) * 2.8
+
+                # Soft tanh saturation gives thick cinematic punch without harsh clipping
+                sample = math.tanh((sub + valve) * 1.45) * env * amp * gain * 0.82
+                out[idx] += sample
+
+    # Subtle internal ear blood-whoosh bed
+    write_wav_mono(path, [math.tanh(s * 1.15) * 0.95 for s in out])
 
 
 def gen_door_bang(path: Path) -> None:
     rng = random.Random(79)
-    dur = 1.55
+    dur = 1.65
     total = int(dur * SR)
     out = [0.0] * total
-    for start, amp in [(0.04, 1.0), (0.34, 0.9), (0.68, 1.0), (1.02, 0.92)]:
+    for start, amp in [(0.04, 1.0), (0.34, 0.92), (0.68, 1.08), (1.04, 0.96)]:
         s0 = int(start * SR)
-        for k in range(int(0.22 * SR)):
+        for k in range(int(0.28 * SR)):
             idx = s0 + k
             if idx >= total:
                 break
             t = k / SR
-            freq = 92.0 * math.exp(-t * 18.0) + 40.0
-            body = math.sin(2.0 * math.pi * freq * t) * math.exp(-t * 26.0)
-            crack = rng.uniform(-1.0, 1.0) * math.exp(-t * 135.0) * 0.68
-            out[idx] += amp * (body * 0.9 + crack) * 0.78
+            freq = 104.0 * math.exp(-t * 17.0) + 36.0
+            body = math.sin(2.0 * math.pi * freq * t) * math.exp(-t * 21.0)
+            rattle = math.sin(2.0 * math.pi * (240.0 + math.sin(t * 75.0) * 35.0) * t) * math.exp(-t * 28.0) * 0.32
+            crack = rng.uniform(-1.0, 1.0) * math.exp(-t * 120.0) * 0.72
+            out[idx] += math.tanh((body * 1.1 + rattle + crack) * 1.3) * amp * 0.85
     write_wav_mono(path, out)
 
 
@@ -502,74 +563,98 @@ def gen_sting(path: Path, climax: bool = False) -> None:
 
 
 def gen_breath(path: Path) -> None:
-    """Close-to-ear breathing: slow inhale, pause, shaky exhale."""
+    """Close-mic terrified human breathing: tense trembling inhale, silence hold, raspy exhale."""
     rng = random.Random(13)
-    total = int(1.55 * SR)
+    dur = 2.35
+    total = int(dur * SR)
+    raw = [rng.uniform(-1.0, 1.0) for _ in range(total)]
+
+    # Vocal-tract formant bands (throat resonance + mouth air + nostril hiss)
+    chest = _biquad_bandpass(raw, 330.0, 2.2)
+    mouth = _biquad_bandpass(raw, 1120.0, 1.9)
+    air = _biquad_bandpass(raw, 2650.0, 1.5)
+
     out = [0.0] * total
-    low = slow = 0.0
     for i in range(total):
         t = i / SR
-        if t < 0.65:
-            env, a = math.sin(math.pi * t / 0.65) ** 1.5 * 0.6, 0.22
-        elif 0.78 < t:
-            x = (t - 0.78) / 0.77
-            env, a = math.sin(math.pi * min(1.0, x)) * (0.85 + 0.15 * math.sin(t * 55)), 0.11
+        if t < 0.88:
+            # Tense gasping inhale (rising intensity with subtle throat tremor)
+            p = t / 0.88
+            env = (math.sin(math.pi * p) ** 1.3) * (0.72 + 0.28 * math.sin(t * 36.0) ** 2)
+            # Inhale carries stronger upper nostril/mouth air
+            sig = chest[i] * 0.65 + mouth[i] * 1.45 + air[i] * 0.95
+            out[i] = math.tanh(sig * env * 4.2) * 0.88
+        elif t < 1.14:
+            # Eerie held-breath dead silence gap right before exhale
+            out[i] = 0.0
         else:
-            env, a = 0.0, 0.1
-        low += a * (rng.uniform(-1.0, 1.0) - low)
-        slow += 0.02 * (low - slow)
-        out[i] = (low - slow) * env * 1.8
+            # Long shaky raspy exhale close to ear
+            p = (t - 1.14) / (dur - 1.14)
+            tremor = 0.82 + 0.18 * math.sin(t * 48.0)
+            env = (min(1.0, p / 0.12) * math.exp(-p * 2.15)) * tremor
+            # Exhale carries deeper warm chest resonance + raspy whisper
+            sig = chest[i] * 1.9 + mouth[i] * 1.25 + air[i] * 0.45
+            out[i] = math.tanh(sig * env * 4.8) * 0.94
+
     write_wav_mono(path, out)
 
 
 def gen_scream(path: Path) -> None:
-    """Sharp jumpscare shriek."""
+    """Sharp layered horror shriek with sub-drop impact."""
     rng = random.Random(5)
-    total = int(1.3 * SR)
+    total = int(1.35 * SR)
     out = [0.0] * total
     ph = 0.0
     for i in range(total):
         t = i / SR
-        ph += (900 + 700 * min(1.0, t * 6) + 90 * math.sin(t * 190)) / SR
-        saw = sum(2.0 * ((ph * m) % 1.0) - 1.0 for m in (1.0, 1.07, 1.49)) / 3
-        env = min(1.0, t / 0.01) * math.exp(-t * 2.3)
-        out[i] = (saw * 0.75 + rng.uniform(-1, 1) * 0.3) * env
+        ph += (860 + 780 * min(1.0, t * 7) + 110 * math.sin(t * 175)) / SR
+        saw = sum(2.0 * ((ph * m) % 1.0) - 1.0 for m in (1.0, 1.06, 1.49)) / 3
+        sub = math.sin(2.0 * math.pi * (95.0 * math.exp(-t * 4.5) + 32.0) * t) * 0.55
+        env = min(1.0, t / 0.008) * math.exp(-t * 2.2)
+        out[i] = math.tanh((saw * 0.72 + rng.uniform(-1, 1) * 0.28 + sub) * env * 1.4) * 0.92
     write_wav_mono(path, out)
 
 
+def resolve_custom_sfx(name: str) -> Path | None:
+    """Resolve curated real recordings: sfx/ (override) takes precedence over public/sfx/."""
+    for folder in (CUSTOM_SFX_DIR, BUNDLED_SFX_DIR):
+        if not folder.is_dir():
+            continue
+        for ext in (".wav", ".mp3", ".m4a", ".ogg"):
+            candidate = folder / f"{name}{ext}"
+            if candidate.is_file() and candidate.stat().st_size > 1000:
+                return candidate
+    return None
+
+
 def build_sfx_bank(work_dir: Path) -> dict[str, Path]:
-    bank = {
-        "whoosh": work_dir / "sfx_whoosh.wav",
-        "clock_tick": work_dir / "sfx_clock.wav",
-        "light_flicker": work_dir / "sfx_flicker.wav",
-        "paper_rustle": work_dir / "sfx_paper.wav",
-        "brake_screech": work_dir / "sfx_brake.wav",
-        "phone_static": work_dir / "sfx_static.wav",
-        "door_slide": work_dir / "sfx_slide.wav",
-        "footsteps": work_dir / "sfx_steps.wav",
-        "bulb_buzz": work_dir / "sfx_bulb.wav",
-        "heartbeat_soft": work_dir / "sfx_hb_soft.wav",
-        "heartbeat_fast": work_dir / "sfx_hb_fast.wav",
-        "door_bang": work_dir / "sfx_bang.wav",
-        "drone_swell": work_dir / "sfx_swell.wav",
-        "eerie_sting": work_dir / "sfx_sting.wav",
-        "climax_boom": work_dir / "sfx_climax.wav",
+    generators: dict[str, tuple[str, Any]] = {
+        "whoosh": ("sfx_whoosh.wav", gen_whoosh),
+        "clock_tick": ("sfx_clock.wav", gen_clock_tick),
+        "light_flicker": ("sfx_flicker.wav", gen_light_flicker),
+        "paper_rustle": ("sfx_paper.wav", gen_paper_rustle),
+        "brake_screech": ("sfx_brake.wav", gen_brake_screech),
+        "phone_static": ("sfx_static.wav", gen_phone_static),
+        "door_slide": ("sfx_slide.wav", gen_door_slide),
+        "footsteps": ("sfx_steps.wav", gen_footsteps),
+        "bulb_buzz": ("sfx_bulb.wav", gen_bulb_buzz),
+        "heartbeat_soft": ("sfx_hb_soft.wav", lambda p: gen_heartbeat(p, fast=False)),
+        "heartbeat_fast": ("sfx_hb_fast.wav", lambda p: gen_heartbeat(p, fast=True)),
+        "door_bang": ("sfx_bang.wav", gen_door_bang),
+        "drone_swell": ("sfx_swell.wav", lambda p: gen_sting(p, climax=False)),
+        "eerie_sting": ("sfx_sting.wav", lambda p: gen_sting(p, climax=False)),
+        "climax_boom": ("sfx_climax.wav", lambda p: gen_sting(p, climax=True)),
     }
-    gen_whoosh(bank["whoosh"])
-    gen_clock_tick(bank["clock_tick"])
-    gen_light_flicker(bank["light_flicker"])
-    gen_paper_rustle(bank["paper_rustle"])
-    gen_brake_screech(bank["brake_screech"])
-    gen_phone_static(bank["phone_static"])
-    gen_door_slide(bank["door_slide"])
-    gen_footsteps(bank["footsteps"])
-    gen_bulb_buzz(bank["bulb_buzz"])
-    gen_heartbeat(bank["heartbeat_soft"], fast=False)
-    gen_heartbeat(bank["heartbeat_fast"], fast=True)
-    gen_door_bang(bank["door_bang"])
-    gen_sting(bank["drone_swell"], climax=False)
-    gen_sting(bank["eerie_sting"], climax=False)
-    gen_sting(bank["climax_boom"], climax=True)
+    bank: dict[str, Path] = {}
+    for name, (filename, gen_fn) in generators.items():
+        custom = resolve_custom_sfx(name)
+        if custom is not None:
+            print(f"  [custom SFX] Using {custom.name} for '{name}'")
+            bank[name] = custom
+        else:
+            out_path = work_dir / filename
+            gen_fn(out_path)
+            bank[name] = out_path
     return bank
 
 
@@ -607,34 +692,51 @@ def mix_audio_track(
             if sfx == "climax_boom":
                 sfx_delay = max(0, int(round((seg["end"] - 0.5) * 1000)))
             sfx_vol = {
-                "door_bang": "0.66",
-                "climax_boom": "0.78",
-                "brake_screech": "0.56",
-                "whoosh": "0.54",
-                "eerie_sting": "0.50",
-                "heartbeat_fast": "0.54",
-                "heartbeat_soft": "0.46",
-                "footsteps": "0.50",
-            }.get(sfx, "0.42")
+                "door_bang": "0.74",
+                "climax_boom": "0.88",
+                "brake_screech": "0.58",
+                "whoosh": "0.62",
+                "drone_swell": "0.58",
+                "eerie_sting": "0.52",
+                "heartbeat_fast": "0.76",
+                "heartbeat_soft": "0.66",
+                "footsteps": "0.54",
+            }.get(sfx, "0.44")
             inputs.extend(["-i", str(sfx_bank[sfx])])
             slbl = f"[s{idx}]"
             bed_filters.append(f"[{idx}:a]adelay={sfx_delay}|{sfx_delay},volume={sfx_vol}{slbl}")
             bed_labels.append(slbl)
             idx += 1
 
-    breath = work_dir / "sfx_breath.wav"
-    scream = work_dir / "sfx_scream.wav"
-    gen_breath(breath)
-    gen_scream(scream)
+    custom_breath = resolve_custom_sfx("breath")
+    custom_breath_panic = resolve_custom_sfx("breath_panic")
+    custom_scream = resolve_custom_sfx("scream")
+    if custom_breath is not None:
+        print(f"  [custom SFX] Using {custom_breath} for 'breath'")
+        breath = custom_breath
+    else:
+        breath = work_dir / "sfx_breath.wav"
+        gen_breath(breath)
+    if custom_breath_panic is not None:
+        print(f"  [custom SFX] Using {custom_breath_panic} for 'breath_panic'")
+        breath_panic = custom_breath_panic
+    else:
+        breath_panic = breath
+    if custom_scream is not None:
+        print(f"  [custom SFX] Using {custom_scream} for 'scream'")
+        scream = custom_scream
+    else:
+        scream = work_dir / "sfx_scream.wav"
+        gen_scream(scream)
     extras: list[tuple[Path, float, str]] = []
     for seg in segments:
-        if seg["gap_after"] >= 1.4:  # scary pause: only breathing
-            extras.append((breath, seg["end"] + 0.02, "0.9"))
+        if seg["gap_after"] >= 1.4:  # scary pause: heavy close-mic breathing
+            extras.append((breath, seg["end"] + 0.02, "0.96"))
         if seg["shot"] in ("girl_feet", "girl_closeup"):
-            extras.append((breath, max(0.0, seg["start"] - 0.4), "0.7"))
+            extras.append((breath_panic, max(0.0, seg["start"] - 0.4), "0.74"))
     last = segments[-1]
     lunge = last["shotStart"] + 0.69 * (last["shotEnd"] - last["shotStart"])
-    extras.append((scream, lunge, "0.75"))
+    extras.append((scream, lunge, "0.82"))
     for path, at, vol in extras:
         ms = int(round(at * 1000))
         inputs.extend(["-i", str(path)])
@@ -834,7 +936,7 @@ def main() -> None:
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     min_sec = float(story.get("min_duration_sec", 75))
-    max_sec = float(story.get("max_duration_sec", 90))
+    max_sec = float(story.get("max_duration_sec", 120))
     lead_in = float(story.get("lead_in_sec", 1.0))
     tail_out = float(story.get("tail_out_sec", 2.0))
 
@@ -869,11 +971,11 @@ def main() -> None:
             deficit = (min_sec + 2.0) - projected
             extra = deficit / max(1, len(raw_gaps))
             raw_gaps = [g + extra for g in raw_gaps]
-            print(f"  Padded dramatic pauses (+{extra:.2f}s each) to reach target 75-90s.")
+            print(f"  Padded dramatic pauses (+{extra:.2f}s each) to reach target {min_sec:.0f}-{max_sec:.0f}s.")
         elif projected > max_sec - 1.0:
             scale = max(0.3, (max_sec - 2.0 - lead_in - speech_total - tail_out) / max(0.5, gap_total))
             raw_gaps = [g * scale for g in raw_gaps]
-            print(f"  Tightened pauses (x{scale:.2f}) to fit <= 90s without speeding up speech.")
+            print(f"  Tightened pauses (x{scale:.2f}) to fit <= {max_sec:.0f}s without speeding up speech.")
 
         segments: list[dict[str, Any]] = []
         cursor = lead_in
@@ -881,7 +983,7 @@ def main() -> None:
             start = cursor
             end = start + dur
             cursor = end + gap
-            segments.append({**line, "index": idx, "start": start, "end": end, "duration": dur})
+            segments.append({**line, "gap_after": gap, "index": idx, "start": start, "end": end, "duration": dur})
 
         total_dur = cursor + tail_out
         for i, seg in enumerate(segments):
