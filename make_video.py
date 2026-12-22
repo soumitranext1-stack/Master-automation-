@@ -56,6 +56,30 @@ WATCHMAN_CANDIDATES: list[tuple[str, str, str]] = [
     ("hi-IN-MadhurNeural", "-3%", "-2Hz"),
 ]
 
+SPEAKER_FALLBACKS: dict[str, list[tuple[str, str, str]]] = {
+    "narrator": [
+        ("hi-IN-MadhurNeural", "-2%", "-1Hz"),
+        ("en-US-AndrewMultilingualNeural", "-2%", "-1Hz"),
+        ("en-US-BrianMultilingualNeural", "-2%", "-1Hz"),
+    ],
+    "protagonist": [
+        ("hi-IN-MadhurNeural", "+1%", "+1Hz"),
+        ("en-US-AndrewMultilingualNeural", "+1%", "+1Hz"),
+        ("en-US-BrianMultilingualNeural", "+1%", "+1Hz"),
+    ],
+    "maa": [
+        ("hi-IN-SwaraNeural", "-1%", "+0Hz"),
+        ("en-US-AvaMultilingualNeural", "-1%", "+0Hz"),
+        ("en-US-EmmaMultilingualNeural", "-1%", "+0Hz"),
+    ],
+    "watchman": WATCHMAN_CANDIDATES,
+    "whisper": [
+        ("hi-IN-MadhurNeural", "-15%", "-6Hz"),
+        ("en-US-AndrewMultilingualNeural", "-15%", "-6Hz"),
+        ("en-US-BrianMultilingualNeural", "-15%", "-6Hz"),
+    ],
+}
+
 SPEAKER_TAGS = {
     "narrator": "",
     "protagonist": "MAIN",
@@ -142,11 +166,14 @@ def probe_duration(path: Path) -> float:
 # ---------------------------------------------------------------------------
 
 
-async def try_tts_voice(text: str, voice: str, rate: str, pitch: str, out_mp3: Path) -> None:
+async def try_tts_voice(
+    text: str, voice: str, rate: str, pitch: str, out_mp3: Path, max_attempts: int = 6
+) -> None:
     import edge_tts
 
+    delays = [2.5, 5.0, 8.5, 13.0, 18.0]
     last_err: Exception | None = None
-    for attempt in range(1, 3):
+    for attempt in range(1, max_attempts + 1):
         try:
             comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
             await comm.save(str(out_mp3))
@@ -155,26 +182,26 @@ async def try_tts_voice(text: str, voice: str, rate: str, pitch: str, out_mp3: P
             raise RuntimeError(f"edge-tts produced empty output for voice={voice}")
         except Exception as exc:
             last_err = exc
-            if attempt < 2:
-                await asyncio.sleep(1.2)
+            if attempt < max_attempts:
+                wait = delays[min(attempt - 1, len(delays) - 1)] + random.uniform(0.2, 1.2)
+                print(f"    [retry {attempt}/{max_attempts - 1}] {voice} failed ({exc}); waiting {wait:.1f}s...")
+                await asyncio.sleep(wait)
     raise RuntimeError(f"edge-tts failed for voice={voice}: {last_err}")
 
 
 async def synthesize_tts(text: str, speaker: str, out_mp3: Path) -> str:
-    if speaker == "watchman":
-        last_err: Exception | None = None
-        for voice, rate, pitch in WATCHMAN_CANDIDATES:
-            try:
-                await try_tts_voice(text, voice, rate, pitch, out_mp3)
-                return voice
-            except Exception as exc:
-                last_err = exc
-                print(f"    [voice fallback] {voice} failed ({exc}), trying next...")
-        raise RuntimeError(f"All watchman voice candidates failed: {last_err}")
-
-    voice, rate, pitch = VOICE_CONFIG[speaker]
-    await try_tts_voice(text, voice, rate, pitch, out_mp3)
-    return voice
+    candidates = SPEAKER_FALLBACKS.get(speaker, [VOICE_CONFIG[speaker]])
+    last_err: Exception | None = None
+    for ci, (voice, rate, pitch) in enumerate(candidates):
+        attempts = 6 if ci == 0 else 3
+        try:
+            await try_tts_voice(text, voice, rate, pitch, out_mp3, max_attempts=attempts)
+            return voice
+        except Exception as exc:
+            last_err = exc
+            if ci < len(candidates) - 1:
+                print(f"    [voice fallback] {voice} failed ({exc}), trying next candidate...")
+    raise RuntimeError(f"All voice candidates failed for speaker={speaker}: {last_err}")
 
 
 def mp3_to_trimmed_wav(mp3_path: Path, wav_path: Path, whisper: bool = False) -> None:
@@ -760,7 +787,11 @@ def main() -> None:
         raw_durs: list[float] = []
         raw_gaps: list[float] = []
 
+        import time as _time
+
         for idx, line in enumerate(story["lines"]):
+            if idx > 0:
+                _time.sleep(1.1)
             mp3 = work_dir / f"line_{idx:02d}.mp3"
             wav = work_dir / f"line_{idx:02d}.wav"
             used_voice = asyncio.run(synthesize_tts(line["tts"], line["speaker"], mp3))

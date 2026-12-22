@@ -7,23 +7,22 @@ import { ChaabiStory, ChaabiTimeline, ChaabiSegment } from '../types/chaabi';
  */
 export function estimateHindiDuration(text: string, speaker: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
-  const nonSpaceChars = text.replace(/\s+/g, '').length;
-  const pauses = (text.match(/[।?!…—]/g) || []).length * 0.2;
+  const pauses = (text.match(/[।?!…—,]/g) || []).length;
 
-  // Empirically calibrated for silence-trimmed hi-IN-MadhurNeural / hi-IN-SwaraNeural natural rates
+  // Fitted directly to real silence-trimmed GitHub Actions edge-tts durations
   const rateFactor =
     speaker === 'whisper'
-      ? 1.2
+      ? 1.15
       : speaker === 'watchman'
-        ? 1.04
+        ? 1.0
         : speaker === 'maa'
-          ? 1.01
+          ? 1.04
           : speaker === 'narrator'
-            ? 1.02
-            : 0.99;
+            ? 1.0
+            : 0.98;
 
-  const base = words * 0.28 + nonSpaceChars * 0.01 + pauses;
-  return Math.max(1.75, Math.min(6.8, base * rateFactor));
+  const base = words * 0.36 + pauses * 0.52;
+  return Math.max(2.1, Math.min(7.2, base * rateFactor));
 }
 
 export function buildChaabiTimeline(story: ChaabiStory, customDurations?: number[]): ChaabiTimeline {
