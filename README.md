@@ -1,31 +1,18 @@
-# Raat Ki Kahani (रात की कहानी)
+# Aakhiri Train — 3D Hindi Horror Reel (75–90 sec)
 
-Har roz subah **9:00 AM IST** (`30 3 * * *` UTC) GitHub Actions par ek naya **30–40 second Hindi horror reel (1080x1920 MP4)** apne aap banta hai. Koi API key nahi, koi paid service nahi, koi dashboard ya auto-upload nahi.
+3D Indian night local train horror reel generator (**1080×1920 MP4**) with:
+- Detailed **3D characters** (flowing crimson-kurta floating girl with gold bangles, jhumkas, layered hair, and dual serene/horror face expressions; seated protagonist holding the red-ink warning note)
+- Enclosed **3D night local train interior** (scrolling dark forest outside windows, blackout & red emergency lighting, sliding vestibule door, hanging grab handles, LED destination board, intercom speaker)
+- **Natural Hindi neural voices** via `edge-tts` (Narrator, Main, Ladki, multilingual male Announcer fallback, and protagonist's whispered voice with light echo)
+- **Silence trimming, sidechain speech ducking, and `-14 LUFS` loudnorm**
+- **Complete horror SFX & whooshes** (whoosh, clock tick, light flicker, paper rustle, brake screech, intercom static, door slide, footsteps, bulb buzz, door bang, heartbeats, eerie sting, climax boom)
+- **Hinglish captions** burned into the MP4 (`libass`)
+- **Daily schedule OFF** — manual run via GitHub Actions (`workflow_dispatch`)
 
-## Files
+## GitHub Actions se MP4 kaise banaye
 
-- `make_video.py` — Silhouette art (Pillow), voices (`edge-tts`), background ambience + knock/heartbeat SFX, synced Hindi subtitles (`libass` + `Noto Sans Devanagari`), aur MP4 export (`ffmpeg`).
-- `stories.json` — 15 original Devanagari Hindi horror stories (Kabir, Meera, aur Chhaya ke saath).
-- `state.json` — track karta hai kaun-si stories ban chuki hain.
-- `requirements.txt` — `edge-tts` aur `Pillow`.
-- `.github/workflows/daily.yml` — roz 9:00 AM IST run + manual button (`workflow_dispatch`).
-
-## Phone se GitHub Actions Setup
-
-1. GitHub app ya browser mein ek **new repository** banao (e.g. `raat-ki-kahani`).
-2. Ye saari files upload karo (`.github/workflows/daily.yml` folder path ke saath).
-3. Repo **Settings → Actions → General → Workflow permissions** mein **Read and write permissions** select karke **Save** karo.
-4. **Actions** tab kholo → **Daily Raat Ki Kahani Reel** select karo → **Run workflow** dabao.
-5. Run green hone ke baad neeche **Artifacts** section se MP4 download karo!
-
-## Stories khatam hone par
-
-Jab 15/15 stories ban jayengi, workflow saaf message ke saath stop ho jayega (`STOP: All 15 stories in stories.json have already been used`). Nayi stories `stories.json` mein add karo ya `state.json` ko `{"used_ids": [], "last_run": null, "last_story_id": null}` par reset karo.
-
-## Local test (optional)
-
-```bash
-python3 -m pip install -r requirements.txt
-python3 make_video.py --check
-python3 make_video.py
-```
+1. GitHub repository kholo → **Actions** tab dabao.
+2. Left list mein **Aakhiri Train 3D Horror Reel** select karo.
+3. Right side mein **Run workflow** dabao → dubara green **Run workflow** dabao.
+4. Run complete hone par neeche **Artifacts** se **aakhiri-train-3d-reel** download karo (`if: always()` enabled hai).
+5. ZIP extract karo aur **aakhiri_train_3d.mp4** play karo!
