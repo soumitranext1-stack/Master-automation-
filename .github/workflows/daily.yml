@@ -1,0 +1,56 @@
+name: Daily Raat Ki Kahani Reel
+
+on:
+  schedule:
+    # 03:30 UTC = 9:00 AM IST every day
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  make-reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fontconfig
+          fc-cache -f
+          fc-list :family="Noto Sans Devanagari" | grep -q "Noto Sans Devanagari"
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate daily Hindi horror reel
+        run: python make_video.py
+
+      - name: Upload MP4 reel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raat-ki-kahani-${{ github.run_number }}
+          path: output/*.mp4
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Save progress in state.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet && { echo "No state change to commit."; exit 1; }
+          git commit -m "Mark story used [run #${{ github.run_number }}]"
+          git push

@@ -1,0 +1,196 @@
+[
+  {
+    "id": "ep01",
+    "title": "कमरा नंबर ४०४",
+    "lines": [
+      {"speaker": "narrator", "text": "रात दो बजे कबीर को उस फ़्लोर से ऑर्डर आया, जो बिल्डिंग में है ही नहीं।", "scene": "corridor", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "लिफ़्ट तो तीन मंज़िल तक जाती है… ये चौथा बटन कहाँ से आया?", "scene": "elevator", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "वापस आओ कबीर! चौथे फ़्लोर के नाम पर सिर्फ़ धुआँ था।", "scene": "stairwell", "chars": ["meera"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "दीदी, अंदर कोई खड़ा है… पर चेहरा ही नहीं है।", "scene": "doorway", "chars": ["kabir", "chhaya"], "sfx": "knock"},
+      {"speaker": "chhaya", "text": "खाना ठंडा हो गया… पर नाम तो तेरा लिखा है।", "scene": "doorway", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "narrator", "text": "कबीर ने रसीद देखी। ऑर्डर मीरा के नाम था।", "scene": "corridor", "chars": ["kabir", "meera"], "sfx": "knock"},
+      {"speaker": "meera", "text": "मैंने तो ऑर्डर कल ही रद्द कर दिया था!", "scene": "corridor", "chars": ["meera", "chhaya"], "sfx": null}
+    ]
+  },
+  {
+    "id": "ep02",
+    "title": "सातवीं मंज़िल की दस्तक",
+    "lines": [
+      {"speaker": "narrator", "text": "मीरा की खिड़की बाहर से खटखटाई गई… जबकि वो सातवीं मंज़िल पर थी।", "scene": "balcony", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "meera", "text": "कबीर! बालकनी पर कोई मेरी आवाज़ में हँस रहा है।", "scene": "balcony", "chars": ["meera"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "नीचे से देख रहा हूँ। वहाँ बस तुम्हारी परछाईं अकेली खड़ी है।", "scene": "alley", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "मज़ाक मत करो, मैं तो अंदर खड़ी हूँ!", "scene": "balcony", "chars": ["meera", "chhaya"], "sfx": "knock"},
+      {"speaker": "chhaya", "text": "किसने कहा… कि मैं बाहर खड़ी हूँ?", "scene": "balcony", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "narrator", "text": "कबीर का फ़ोन बजा। मीरा बोली… मैं अभी घर पहुँची ही नहीं।", "scene": "street", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep03",
+    "title": "खाली लिफ़्ट का वज़न",
+    "lines": [
+      {"speaker": "narrator", "text": "कबीर अकेले लिफ़्ट में चढ़ा, पर ओवरलोड का अलार्म बज उठा।", "scene": "elevator", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "मैं अकेला हूँ… बस एक छोटा-सा पैकेट है।", "scene": "elevator", "chars": ["kabir"], "sfx": null},
+      {"speaker": "narrator", "text": "अचानक लाइट गई और कंधे पर बर्फीली साँस लगी।", "scene": "elevator", "chars": ["kabir", "chhaya"], "sfx": "knock"},
+      {"speaker": "chhaya", "text": "सीढ़ियाँ लंबी थीं… आज तेरे साथ चलूँगी।", "scene": "elevator", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "गेट खुलते ही भागो कबीर, पीछे मत मुड़ना!", "scene": "corridor", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "kabir", "text": "बाहर आ गया… पर अलार्म अब भी क्यों बज रहा है?", "scene": "corridor", "chars": ["kabir", "meera"], "sfx": null},
+      {"speaker": "narrator", "text": "मीरा ने नीचे देखा। कबीर के साथ दो परछाइयाँ चल रही थीं।", "scene": "corridor", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep04",
+    "title": "दूसरा कबीर",
+    "lines": [
+      {"speaker": "narrator", "text": "सीढ़ी चढ़ते हुए कबीर ने खुद को नीचे उतरते देखा।", "scene": "stairwell", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "रुको! तुम मेरी लाल जैकेट पहनकर कहाँ जा रहे हो?", "scene": "stairwell", "chars": ["kabir"], "sfx": null},
+      {"speaker": "narrator", "text": "वो साया रुका। चेहरा खाली था, बस सफ़ेद आँखें चमक रही थीं।", "scene": "stairwell", "chars": ["chhaya"], "sfx": "knock"},
+      {"speaker": "chhaya", "text": "तुम्हारी डिलीवरी देने… नीचे मीरा इंतज़ार कर रही है।", "scene": "doorway", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "कबीर, दरवाज़ा खुला है, आओ चाय गरम है।", "scene": "doorway", "chars": ["meera"], "sfx": null},
+      {"speaker": "kabir", "text": "गेट बंद करो मीरा! मैं अभी सीढ़ियों पर हूँ!", "scene": "stairwell", "chars": ["kabir"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "मीरा बोली… तो फिर मेरे सोफ़े पर कौन बैठा है?", "scene": "doorway", "chars": ["meera", "chhaya"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep05",
+    "title": "आख़िरी वॉइस नोट",
+    "lines": [
+      {"speaker": "narrator", "text": "रात सवा तीन बजे कबीर को अपनी ही आवाज़ में वॉइस नोट आया।", "scene": "street", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "ये मैंने कब भेजा? टाइम तो तीन मिनट बाद का है!", "scene": "street", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "चलाओ उसे, सुनने दो इसमें क्या है।", "scene": "alley", "chars": ["kabir", "meera"], "sfx": null},
+      {"speaker": "chhaya", "text": "पीछे मत देखना… वरना ये बत्ती बुझ जाएगी।", "scene": "alley", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "मीरा! पीछे की स्ट्रीटलाइट अभी बुझ गई!", "scene": "alley", "chars": ["kabir", "meera"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "मीरा ने दोबारा बजाया। अब आवाज़ कबीर की नहीं थी।", "scene": "alley", "chars": ["meera", "chhaya"], "sfx": null},
+      {"speaker": "chhaya", "text": "अच्छा किया… दोनों एक साथ मुड़ गए।", "scene": "alley", "chars": ["chhaya"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep06",
+    "title": "छत का नल",
+    "lines": [
+      {"speaker": "narrator", "text": "आधी रात को छत का नल अपने आप खुल गया।", "scene": "terrace", "chars": ["chhaya"], "sfx": "knock"},
+      {"speaker": "meera", "text": "टंकी खाली हो जाएगी कबीर, चलो देखकर आते हैं।", "scene": "stairwell", "chars": ["meera", "kabir"], "sfx": null},
+      {"speaker": "kabir", "text": "नल तो बंद है… पर गीले पैरों के निशान ताज़े हैं।", "scene": "terrace", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "ये निशान किस तरफ़ जा रहे हैं?", "scene": "terrace", "chars": ["meera"], "sfx": null},
+      {"speaker": "kabir", "text": "सीधे हमारे पीछे… और यहीं आकर रुक गए।", "scene": "terrace", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"},
+      {"speaker": "chhaya", "text": "हाथ धुले ही नहीं… तो नल किसने बंद किया?", "scene": "terrace", "chars": ["chhaya"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "दोनों ने नीचे देखा। पानी उनके अपने जूतों से टपक रहा था।", "scene": "terrace", "chars": ["kabir", "meera"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep07",
+    "title": "बंद दुकान की घंटी",
+    "lines": [
+      {"speaker": "narrator", "text": "तीन साल से बंद दुकान की घंटी रात बारह बजे तीन बार बजी।", "scene": "street", "chars": ["kabir"], "sfx": "knock"},
+      {"speaker": "kabir", "text": "ताला तो बाहर लगा है… अंदर कौन खड़ा है?", "scene": "street", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "भागो कबीर! शीशे पर दो सफ़ेद आँखें चमक रही हैं।", "scene": "alley", "chars": ["meera"], "sfx": null},
+      {"speaker": "chhaya", "text": "दवा नहीं चाहिए… आज बस तेरी आँखें उधार चाहिए।", "scene": "street", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "narrator", "text": "कबीर बाइक भगाकर सीधे कॉलोनी के गेट पर रुका।", "scene": "alley", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "बच गए… पर तुम्हारे हेलमेट पर ये धुंध कैसी?", "scene": "doorway", "chars": ["meera", "kabir"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "बाइक की बैकसीट पर वही पुरानी घंटी लटकी मिली।", "scene": "doorway", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep08",
+    "title": "गली नंबर नौ की परछाईं",
+    "lines": [
+      {"speaker": "narrator", "text": "कबीर अकेला चल रहा था, पर परछाईं दो क़दम आगे थी।", "scene": "alley", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "मैं रुक गया हूँ… फिर ये आगे क्यों जा रही है?", "scene": "alley", "chars": ["kabir", "chhaya"], "sfx": null},
+      {"speaker": "meera", "text": "वो तुम्हारी नहीं है! उसने हुड भी नहीं पहना!", "scene": "balcony", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "chhaya", "text": "तुम धीरे चलते हो… मुझे दरवाज़ा भी खोलना है।", "scene": "alley", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "narrator", "text": "वो साया कबीर के कमरे का ताला खोलकर अंदर चला गया।", "scene": "doorway", "chars": ["chhaya"], "sfx": "knock"},
+      {"speaker": "kabir", "text": "मीरा… चाबी तो मेरी जेब में है!", "scene": "doorway", "chars": ["kabir", "meera"], "sfx": null},
+      {"speaker": "narrator", "text": "अंदर से आवाज़ आई… सुबह तक बाहर ही रुक जाओ।", "scene": "doorway", "chars": ["chhaya"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep09",
+    "title": "दादी की पुरानी कुर्सी",
+    "lines": [
+      {"speaker": "narrator", "text": "मीरा की खाली कुर्सी रोज़ रात दो बजे खुद हिलने लगती थी।", "scene": "balcony", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "meera", "text": "हवा बंद है कबीर, फिर भी ये हिल रही है।", "scene": "balcony", "chars": ["meera", "kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "लगता है कोई इस पर बैठकर धीरे-धीरे झूल रहा है।", "scene": "balcony", "chars": ["kabir", "chhaya"], "sfx": null},
+      {"speaker": "chhaya", "text": "मैं तो कब से यहीं बैठकर कहानी सुन रही हूँ।", "scene": "balcony", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "मैंने तो ये कुर्सी कल ही ऊपर बंद कर दी थी!", "scene": "balcony", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "कबीर ने फोटो खींची। स्क्रीन पर दो सफ़ेद आँखें सीधे कैमरे को घूर रही थीं।", "scene": "corridor", "chars": ["kabir", "meera"], "sfx": null},
+      {"speaker": "narrator", "text": "और ठीक तभी उनके पीछे कमरे का दरवाज़ा अपने आप खुल गया।", "scene": "doorway", "chars": ["chhaya"], "sfx": "heartbeat"}
+    ]
+  },
+  {
+    "id": "ep10",
+    "title": "तीन दस्तक का नियम",
+    "lines": [
+      {"speaker": "narrator", "text": "गार्ड ने कहा था… तीन दस्तक आए तो खोलना, चौथी पर चुप रहना।", "scene": "doorway", "chars": ["kabir"], "sfx": "knock"},
+      {"speaker": "kabir", "text": "पहली… दूसरी… तीसरी। गेट खोल दूँ मीरा?", "scene": "doorway", "chars": ["kabir", "meera"], "sfx": "knock"},
+      {"speaker": "meera", "text": "रुको! ज़रा सुनो… चौथी दस्तक न हो।", "scene": "doorway", "chars": ["meera"], "sfx": "heartbeat"},
+      {"speaker": "narrator", "text": "अचानक एक भारी दस्तक फिर गूँजी।", "scene": "doorway", "chars": ["chhaya"], "sfx": "knock"},
+      {"speaker": "chhaya", "text": "अंदर कोई है? मेरा पार्सल नीचे रह गया है…", "scene": "doorway", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "चुप रहो कबीर, साँस भी मत लो।", "scene": "corridor", "chars": ["meera", "kabir"], "sfx": null},
+      {"speaker": "narrator", "text": "चौथी दस्तक बाहर से नहीं… अंदर अलमारी से आई थी।", "scene": "corridor", "chars": ["chhaya"], "sfx": "knock"}
+    ]
+  },
+  {
+    "id": "ep11",
+    "title": "अधूरी सीढ़ी",
+    "lines": [
+      {"speaker": "narrator", "text": "कबीर ने सीढ़ियाँ गिनीं। बारह की जगह आज तेरह थीं।", "scene": "stairwell", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "फिर गिनता हूँ… एक, दो… तेरह? ये नई कहाँ से आई?", "scene": "stairwell", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "तीसरी सीढ़ी पर लाल धागा है क्या? लाँघना मत!", "scene": "stairwell", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "kabir", "text": "देर हो गई… मैं पैर रख चुका हूँ।", "scene": "stairwell", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"},
+      {"speaker": "chhaya", "text": "हर बार कोई गिनती भूलता है… आज तेरी बारी।", "scene": "stairwell", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "narrator", "text": "कबीर भागा, पर ऊपर हर दरवाज़े का नंबर उल्टा लिखा था।", "scene": "corridor", "chars": ["kabir"], "sfx": "knock"},
+      {"speaker": "meera", "text": "तुम कहाँ गए? मैंने अभी तुम्हें नीचे उतरते देखा।", "scene": "stairwell", "chars": ["meera", "chhaya"], "sfx": null}
+    ]
+  },
+  {
+    "id": "ep12",
+    "title": "कॉलोनी का चौथा कैमरा",
+    "lines": [
+      {"speaker": "narrator", "text": "कॉलोनी में तीन कैमरे हैं, पर रात दो बजे चौथा चालू हो गया।", "scene": "corridor", "chars": ["meera"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "कबीर, देखो! इसमें तुम्हारी लाल जैकेट साफ़ दिख रही है।", "scene": "corridor", "chars": ["meera", "kabir"], "sfx": null},
+      {"speaker": "kabir", "text": "ये तो मेरे ठीक छत के ऊपर से देख रहा है!", "scene": "terrace", "chars": ["kabir"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "स्क्रीन पर कबीर के सामने एक लंबा साया झुका था।", "scene": "terrace", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "chhaya", "text": "देखना अच्छा लगता है… इसलिए आँखें ऊपर रखी हैं।", "scene": "terrace", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "बंद करो कबीर! वो कैमरा नहीं… झुक रहा है!", "scene": "balcony", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "फ़ोन बंद होते ही काली स्क्रीन पर दो सफ़ेद आँखें खुली रहीं।", "scene": "balcony", "chars": ["kabir", "chhaya"], "sfx": null}
+    ]
+  },
+  {
+    "id": "ep13",
+    "title": "सूनी छत की पतंग",
+    "lines": [
+      {"speaker": "narrator", "text": "बिना हवा के भी छत पर एक काली पतंग सीधी तनी थी।", "scene": "terrace", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "इतनी शांत रात में डोर कौन खींच रहा है?", "scene": "terrace", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "छूना मत कबीर! वो धागा अँधेरे से बँधा है।", "scene": "terrace", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "अचानक डोर खिंची और पतंग सीधे सामने आ रुकी।", "scene": "terrace", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"},
+      {"speaker": "chhaya", "text": "मैं पतंग नहीं… तुम्हें ऊपर बुलाने आई हूँ।", "scene": "terrace", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "पीछे हटो, छत का दरवाज़ा बंद हो रहा है!", "scene": "stairwell", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "दोनों के हाथों में वही पतली काली डोर लिपटी थी।", "scene": "terrace", "chars": ["kabir", "meera"], "sfx": null}
+    ]
+  },
+  {
+    "id": "ep14",
+    "title": "गलत फ़्लैट का नाम",
+    "lines": [
+      {"speaker": "narrator", "text": "कबीर की पर्ची पर आज नाम लिखा था — कोई नहीं।", "scene": "doorway", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "फ़्लैट बी-टू में तो बरसों से ताला लगा है।", "scene": "corridor", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "लौट चलो। ख़ाली घर से भी रात को आवाज़ें आती थीं।", "scene": "corridor", "chars": ["meera", "kabir"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "ताले के अंदर से किसी ने कहा — पार्सल नीचे सरका दो।", "scene": "doorway", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "chhaya", "text": "ताला तुम्हारे लिए है… मेरे लिए दरवाज़ा खुला था।", "scene": "doorway", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "मीरा… मैंने तो अभी घंटी भी नहीं बजाई।", "scene": "corridor", "chars": ["kabir"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "पार्सल हाथ से छूटा और खुद अंदर सरक गया।", "scene": "doorway", "chars": ["kabir", "meera"], "sfx": null}
+    ]
+  },
+  {
+    "id": "ep15",
+    "title": "आख़िरी डिलीवरी",
+    "lines": [
+      {"speaker": "narrator", "text": "आख़िरी ऑर्डर की लोकेशन थी — कबीर की अपनी गली।", "scene": "street", "chars": ["kabir"], "sfx": "heartbeat"},
+      {"speaker": "kabir", "text": "अरे, ये तो मेरे घर के बिल्कुल बाहर है!", "scene": "street", "chars": ["kabir"], "sfx": null},
+      {"speaker": "meera", "text": "ध्यान से देखो… डिलीवरी चार्ज माइनस एक लिखा है।", "scene": "alley", "chars": ["meera", "kabir"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "सामने एक लंबा साया हाथ बढ़ाए खड़ा था।", "scene": "alley", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "chhaya", "text": "पंद्रह रातों से मेरी ही कहानियाँ पहुँचा रहे थे… आज पूरी हुई।", "scene": "alley", "chars": ["chhaya"], "sfx": "heartbeat"},
+      {"speaker": "meera", "text": "पर्ची तो पढ़ो किसके लिए है ये आख़िरी ऑर्डर!", "scene": "doorway", "chars": ["meera"], "sfx": "knock"},
+      {"speaker": "narrator", "text": "डिब्बे में एक पर्ची थी — अगली कहानी तुम्हारे दरवाज़े पर।", "scene": "doorway", "chars": ["kabir", "chhaya"], "sfx": "heartbeat"}
+    ]
+  }
+]
