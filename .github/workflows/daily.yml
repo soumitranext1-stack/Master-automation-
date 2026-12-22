@@ -27,10 +27,19 @@ jobs:
           node-version: "22"
 
       - name: Install ffmpeg and subtitle fonts
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fonts-liberation fonts-noto-core fontconfig
-          fc-cache -f
+          PKGS=""
+          command -v ffmpeg >/dev/null 2>&1 || PKGS="$PKGS ffmpeg"
+          fc-list 2>/dev/null | grep -qi "DejaVu Sans" || PKGS="$PKGS fonts-dejavu-core fontconfig"
+          if [ -n "$PKGS" ]; then
+            sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update
+            sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y --no-install-recommends $PKGS
+            fc-cache -f || true
+          else
+            echo "ffmpeg and DejaVu Sans already installed — skipping apt-get."
+          fi
 
       - name: Install Python dependencies (edge-tts)
         run: |
@@ -44,7 +53,7 @@ jobs:
 
       - name: Install Playwright Chromium for headless 3D WebGL
         run: |
-          npm install --no-save playwright
+          npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
 
       - name: Generate Aakhiri Train 3D MP4 (75-90s, Hindi voices + SFX + Hinglish captions)
