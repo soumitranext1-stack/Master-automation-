@@ -43,11 +43,11 @@ FPS = 24
 SR = 44100
 
 VOICE_CONFIG: dict[str, tuple[str, str, str]] = {
-    "narrator": ("hi-IN-MadhurNeural", "-2%", "-1Hz"),
+    "narrator": ("hi-IN-MadhurNeural", "-8%", "-5Hz"),
     "protagonist": ("hi-IN-MadhurNeural", "+1%", "+1Hz"),
-    "maa": ("hi-IN-SwaraNeural", "-1%", "+0Hz"),
+    "maa": ("hi-IN-SwaraNeural", "-14%", "-8Hz"),
     "watchman": ("en-US-AndrewMultilingualNeural", "-2%", "-2Hz"),
-    "whisper": ("hi-IN-MadhurNeural", "-15%", "-6Hz"),
+    "whisper": ("hi-IN-MadhurNeural", "-22%", "-14Hz"),
 }
 
 WATCHMAN_CANDIDATES: list[tuple[str, str, str]] = [
@@ -58,7 +58,7 @@ WATCHMAN_CANDIDATES: list[tuple[str, str, str]] = [
 
 SPEAKER_FALLBACKS: dict[str, list[tuple[str, str, str]]] = {
     "narrator": [
-        ("hi-IN-MadhurNeural", "-2%", "-1Hz"),
+        ("hi-IN-MadhurNeural", "-8%", "-5Hz"),
         ("en-US-AndrewMultilingualNeural", "-2%", "-1Hz"),
         ("en-US-BrianMultilingualNeural", "-2%", "-1Hz"),
     ],
@@ -68,13 +68,13 @@ SPEAKER_FALLBACKS: dict[str, list[tuple[str, str, str]]] = {
         ("en-US-BrianMultilingualNeural", "+1%", "+1Hz"),
     ],
     "maa": [
-        ("hi-IN-SwaraNeural", "-1%", "+0Hz"),
+        ("hi-IN-SwaraNeural", "-14%", "-8Hz"),
         ("en-US-AvaMultilingualNeural", "-1%", "+0Hz"),
         ("en-US-EmmaMultilingualNeural", "-1%", "+0Hz"),
     ],
     "watchman": WATCHMAN_CANDIDATES,
     "whisper": [
-        ("hi-IN-MadhurNeural", "-15%", "-6Hz"),
+        ("hi-IN-MadhurNeural", "-22%", "-14Hz"),
         ("en-US-AndrewMultilingualNeural", "-15%", "-6Hz"),
         ("en-US-BrianMultilingualNeural", "-15%", "-6Hz"),
     ],
@@ -204,7 +204,7 @@ async def synthesize_tts(text: str, speaker: str, out_mp3: Path) -> str:
     raise RuntimeError(f"All voice candidates failed for speaker={speaker}: {last_err}")
 
 
-def mp3_to_trimmed_wav(mp3_path: Path, wav_path: Path, whisper: bool = False) -> None:
+def mp3_to_trimmed_wav(mp3_path: Path, wav_path: Path, whisper: bool = False, ghost: bool = False) -> None:
     """Convert MP3 to mono WAV, trim leading/trailing silence, and apply light whisper echo."""
     filters = [
         "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-42dB",
@@ -214,7 +214,9 @@ def mp3_to_trimmed_wav(mp3_path: Path, wav_path: Path, whisper: bool = False) ->
     ]
     if whisper:
         # Light echo only for protagonist's whispered voice
-        filters.append("aecho=0.8:0.86:55:0.18")
+        filters.append("aecho=0.8:0.88:60|140:0.35|0.22")
+    elif ghost:
+        filters.append("aecho=0.8:0.85:90|180:0.28|0.16")
     run_cmd(
         [
             "ffmpeg",
@@ -499,6 +501,42 @@ def gen_sting(path: Path, climax: bool = False) -> None:
     write_wav_mono(path, out)
 
 
+def gen_breath(path: Path) -> None:
+    """Close-to-ear breathing: slow inhale, pause, shaky exhale."""
+    rng = random.Random(13)
+    total = int(1.55 * SR)
+    out = [0.0] * total
+    low = slow = 0.0
+    for i in range(total):
+        t = i / SR
+        if t < 0.65:
+            env, a = math.sin(math.pi * t / 0.65) ** 1.5 * 0.6, 0.22
+        elif 0.78 < t:
+            x = (t - 0.78) / 0.77
+            env, a = math.sin(math.pi * min(1.0, x)) * (0.85 + 0.15 * math.sin(t * 55)), 0.11
+        else:
+            env, a = 0.0, 0.1
+        low += a * (rng.uniform(-1.0, 1.0) - low)
+        slow += 0.02 * (low - slow)
+        out[i] = (low - slow) * env * 1.8
+    write_wav_mono(path, out)
+
+
+def gen_scream(path: Path) -> None:
+    """Sharp jumpscare shriek."""
+    rng = random.Random(5)
+    total = int(1.3 * SR)
+    out = [0.0] * total
+    ph = 0.0
+    for i in range(total):
+        t = i / SR
+        ph += (900 + 700 * min(1.0, t * 6) + 90 * math.sin(t * 190)) / SR
+        saw = sum(2.0 * ((ph * m) % 1.0) - 1.0 for m in (1.0, 1.07, 1.49)) / 3
+        env = min(1.0, t / 0.01) * math.exp(-t * 2.3)
+        out[i] = (saw * 0.75 + rng.uniform(-1, 1) * 0.3) * env
+    write_wav_mono(path, out)
+
+
 def build_sfx_bank(work_dir: Path) -> dict[str, Path]:
     bank = {
         "whoosh": work_dir / "sfx_whoosh.wav",
@@ -583,6 +621,26 @@ def mix_audio_track(
             bed_filters.append(f"[{idx}:a]adelay={sfx_delay}|{sfx_delay},volume={sfx_vol}{slbl}")
             bed_labels.append(slbl)
             idx += 1
+
+    breath = work_dir / "sfx_breath.wav"
+    scream = work_dir / "sfx_scream.wav"
+    gen_breath(breath)
+    gen_scream(scream)
+    extras: list[tuple[Path, float, str]] = []
+    for seg in segments:
+        if seg["gap_after"] >= 1.4:  # scary pause: only breathing
+            extras.append((breath, seg["end"] + 0.02, "0.9"))
+        if seg["shot"] in ("girl_feet", "girl_closeup"):
+            extras.append((breath, max(0.0, seg["start"] - 0.4), "0.7"))
+    last = segments[-1]
+    lunge = last["shotStart"] + 0.69 * (last["shotEnd"] - last["shotStart"])
+    extras.append((scream, lunge, "0.75"))
+    for path, at, vol in extras:
+        ms = int(round(at * 1000))
+        inputs.extend(["-i", str(path)])
+        bed_filters.append(f"[{idx}:a]adelay={ms}|{ms},volume={vol}[x{idx}]")
+        bed_labels.append(f"[x{idx}]")
+        idx += 1
 
     # Combine speech bus and bed bus, split speech to drive sidechain ducking on the bed
     filter_parts = [
@@ -795,7 +853,7 @@ def main() -> None:
             mp3 = work_dir / f"line_{idx:02d}.mp3"
             wav = work_dir / f"line_{idx:02d}.wav"
             used_voice = asyncio.run(synthesize_tts(line["tts"], line["speaker"], mp3))
-            mp3_to_trimmed_wav(mp3, wav, whisper=(line["speaker"] == "whisper"))
+            mp3_to_trimmed_wav(mp3, wav, whisper=(line["speaker"] == "whisper"), ghost=(line["speaker"] == "maa"))
             dur = probe_duration(wav)
             line_wavs.append(wav)
             raw_durs.append(dur)
